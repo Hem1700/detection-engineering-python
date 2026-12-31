@@ -11,35 +11,63 @@ def is_internal(ip):
     return any(address in network for network in INTERNAL)
 
 
-def lookup_ip(base_url, ip, token):
-    if is_internal(ip):
-        return {"verdict": "internal"}
-    for attempt in range(2):
-        if attempt > 0:
-            time.sleep(0.1)
-        try:
-            response = requests.get(
-                f"{base_url}/ip",
-                params={"ip": ip},
-                headers={"Authorization": f"Bearer {token}"},
-                timeout=5,
-            )
-            if response.status_code == 200:
-                return response.json()
-        except (requests.RequestException, ValueError):  # ValueError: reply was not JSON
-            continue
-        if response.status_code != 429 and response.status_code < 500:
-            break
-    return {"verdict": "unknown"}
-
-
 def escape_slack(text):
+    # & goes first. Otherwise the & in &lt; would be changed again.
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def build_message(alert, intel):
     return (f"[{alert['severity'].upper()}] {alert['rule']}: {escape_slack(alert['user'])} "
             f"from {alert['src_ip']} (intel: {intel.get('verdict', 'unknown')})")
+
+
+def should_retry(status):
+    return status == 429 or status >= 500
+
+
+def ask(base_url, ip, token):
+    """Send the GET request and return the whole response."""
+    return requests.get(
+        f"{base_url}/ip",
+        params={"ip": ip},
+        headers={"Authorization": f"Bearer {token}"},
+        timeout=5,
+    )
+
+
+def get_intel(base_url, ip, token):
+    return ask(base_url, ip, token).json()
+
+
+def lookup_once(base_url, ip, token):
+    try:
+        response = ask(base_url, ip, token)
+        if response.status_code == 200:
+            return response.json()
+    except (requests.RequestException, ValueError):  # ValueError: the answer was not JSON
+        pass
+    return {"verdict": "unknown"}
+
+
+def lookup_with_retry(base_url, ip, token):
+    for attempt in range(2):
+        if attempt > 0:
+            time.sleep(0.1)
+        try:
+            response = ask(base_url, ip, token)
+            if response.status_code == 200:
+                return response.json()
+        except (requests.RequestException, ValueError):
+            continue
+        if not should_retry(response.status_code):
+            break
+    return {"verdict": "unknown"}
+
+
+def lookup_ip(base_url, ip, token):
+    if is_internal(ip):
+        return {"verdict": "internal"}
+    return lookup_with_retry(base_url, ip, token)
 
 
 def post_slack(webhook_url, text):
