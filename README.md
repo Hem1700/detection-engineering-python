@@ -12,10 +12,10 @@ Open a terminal in this folder and work through the levels in order.
 - `notes.md`: the concepts with small examples, a short quiz and interview questions. Read this first.
 - `problems.py`: LeetCode-style problems from easy to hard, with their tests in the same file.
 
-Write your code where it says `# Write your code here`, delete that comment, save, and run the file:
+Write your code where it says `# Write your code here`, save, and run the file:
 
     python3 level_07_counting_grouping/problems.py        run, and stop at the first unsolved problem
-    python3 level_07_counting_grouping/problems.py 3      run only problem 3
+    python3 level_07_counting_grouping/problems.py 3      run only problem 3, and show every input and output
 
 You see **Accepted**, or the first input that went wrong with your output and the expected one.
 
