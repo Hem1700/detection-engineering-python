@@ -1,0 +1,9 @@
+[
+ {"id": 1, "user": "dana", "src_ip": "203.0.113.50", "failed": "14", "succeeded": true, "known_ip": false, "malicious": true, "why": "brute force that worked"},
+ {"id": 2, "user": "lee", "src_ip": "198.51.100.7", "failed": "2", "succeeded": true, "known_ip": false, "malicious": false, "why": "traveller mistyped a password"},
+ {"id": 3, "user": "omar", "src_ip": "203.0.113.50", "failed": "40", "succeeded": false, "known_ip": false, "malicious": false, "why": "attack failed; belongs in a lower-severity rule"},
+ {"id": 4, "user": "priya", "src_ip": "192.0.2.10", "failed": "12", "succeeded": true, "known_ip": true, "malicious": false, "why": "stale saved password on their usual IP"},
+ {"id": 5, "user": "svc_vulnscan", "src_ip": "10.0.5.20", "failed": "300", "succeeded": true, "known_ip": false, "malicious": false, "why": "approved scanner on its own host"},
+ {"id": 6, "user": "svc_vulnscan", "src_ip": "203.0.113.99", "failed": "25", "succeeded": true, "known_ip": false, "malicious": true, "why": "scanner account used from another host"},
+ {"id": 7, "user": "kim", "src_ip": "203.0.113.61", "failed": "10", "succeeded": true, "known_ip": false, "malicious": true, "why": "exactly at the threshold"}
+]

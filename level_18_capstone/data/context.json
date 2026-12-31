@@ -1,0 +1,23 @@
+{
+  "github_logins": {
+    "bokoro": "ben.okoro",
+    "devp-codes": "dev.patel",
+    "felixb": "felix.braun",
+    "gracehk": "grace.kim",
+    "knovak": "kira.novak",
+    "liam-builds": "liam.byrne",
+    "mayaok": "maya.okafor",
+    "nooraz-dev": "noor.aziz",
+    "olund": "oscar.lund",
+    "priya-n": "priya.nair",
+    "svc-ci": "svc-ci"
+  },
+  "shared_ips": [
+    "203.0.113.10",
+    "203.0.113.11",
+    "10.20.0.5"
+  ],
+  "approved_scanners": [
+    "192.0.2.200"
+  ]
+}
