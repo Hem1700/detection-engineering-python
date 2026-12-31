@@ -10,15 +10,61 @@ class RetryableError(Exception):
         self.retry_after = retry_after
 
 
+def load_cursor(path):
+    try:
+        with open(path) as f:
+            return json.load(f)["cursor"]
+    except FileNotFoundError:
+        return None
+    # A damaged file raises an error on purpose. Starting again silently would hide it.
+
+
+def save_cursor(path, cursor):
+    temporary = f"{path}.tmp"
+    with open(temporary, "w") as f:
+        json.dump({"cursor": cursor}, f)
+        f.flush()
+        os.fsync(f.fileno())  # make sure it is really on the disk
+    os.replace(temporary, path)
+
+
+def alert_id(alert):
+    # JSON of a list keeps the fields apart, so "ab"+"c" differs from "a"+"bc".
+    text = json.dumps([alert["rule"], alert["entity"], alert["time"]])
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def wait_seconds(failures, retry_after):
+    if retry_after is not None:  # "is not None", because 0 is a real value
+        return retry_after
+    return 2 ** (failures - 1)
+
+
+def try_twice(func):
+    try:
+        return func()
+    except RetryableError:
+        return func()
+
+
 def with_retry(func, tries=3, sleep=time.sleep):
-    for attempt in range(tries):
+    for failures in range(1, tries + 1):
         try:
             return func()
         except RetryableError as error:
-            if attempt == tries - 1:
+            if failures == tries:
                 raise
-            # "is not None", because a retry_after of 0 is a real value
-            sleep(error.retry_after if error.retry_after is not None else 2 ** attempt)
+            sleep(wait_seconds(failures, error.retry_after))
+
+
+def read_pages(client, cursor):
+    events = []
+    while True:
+        page = client.get(cursor)
+        events.extend(page["events"])
+        cursor = page["next"]
+        if not page["more"]:
+            return events, cursor
 
 
 def fetch_all(client, cursor, sleep=time.sleep):
@@ -33,34 +79,14 @@ def fetch_all(client, cursor, sleep=time.sleep):
         cursor = page["next"]
 
 
-def load_cursor(path):
-    try:
-        with open(path) as f:
-            return json.load(f)["cursor"]
-    except FileNotFoundError:
-        return None
-    # A corrupt file raises an error on purpose. Starting again silently would hide it.
-
-
-def save_cursor(path, cursor):
-    temporary = f"{path}.tmp"
-    with open(temporary, "w") as f:
-        json.dump({"cursor": cursor}, f)
-        f.flush()
-        os.fsync(f.fileno())
-    os.replace(temporary, path)
-
-
-def alert_id(alert):
-    # JSON of a list keeps the fields apart, so "ab"+"c" differs from "a"+"bc".
-    text = json.dumps([alert["rule"], alert["entity"], alert["time"]])
-    return hashlib.sha256(text.encode()).hexdigest()[:16]
+def send_all(alerts, send):
+    for alert in alerts:
+        send({**alert, "id": alert_id(alert)})
+    return len(alerts)
 
 
 def run_once(client, path, detect, send, sleep=time.sleep):
     events, cursor = fetch_all(client, load_cursor(path), sleep)
-    alerts = detect(events)
-    for alert in alerts:
-        send({**alert, "id": alert_id(alert)})
+    count = send_all(detect(events), send)
     save_cursor(path, cursor)  # last on purpose: at-least-once
-    return len(alerts)
+    return count
