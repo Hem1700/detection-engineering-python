@@ -1,6 +1,6 @@
 import ipaddress
 import json
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -9,7 +9,7 @@ PUSH = "user.mfa.push"
 
 
 def load_context(folder):
-    """Provided. Return the dict in context.json: github_logins, shared_ips, approved_scanners."""
+    """Provided. Return the dictionary in context.json: github_logins, shared_ips, approved_scanners."""
     return json.loads((Path(folder) / "context.json").read_text())
 
 
@@ -18,96 +18,113 @@ def iso(seconds):
     return datetime.fromtimestamp(seconds, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _get(record, *path):
-    for key in path:
+def get(record, *path):
+    """get(record, "client", "ipAddress") is None if any level is missing or null."""
+    for name in path:
         if not isinstance(record, dict):
             return None
-        record = record.get(key)
+        record = record.get(name)
     return record
 
 
-def _parse_iso(text):
+def parse_time(text):
+    """Return UTC seconds, or None if the text isn't a time with an offset."""
     try:
         when = datetime.fromisoformat(text.replace("Z", "+00:00"))
     except (AttributeError, ValueError):        # not text, or not a time
         return None
     if when.tzinfo is None:
-        return None                             # no offset, so we can't know the real time
+        return None
     return int(when.timestamp())
 
 
-def _short_name(name):
-    return name.strip().lower().split("@")[0] if name else None
+def short_name(name):
+    return name.lower().split("@")[0] if name else None
 
 
-def _valid_ip(text):
+def valid_ip(text):
     try:
-        ipaddress.ip_address(text or "")
+        ipaddress.ip_address(text)
         return text
-    except ValueError:
-        return None                             # such as "cloudtrail.amazonaws.com"
-
-
-def normalise(source, record, logins):
-    if source not in ("idp", "aws", "github"):
-        raise ValueError(f"unknown source: {source}")
-    identity = ip = target = key = None
-    if source == "idp":
-        when = _parse_iso(_get(record, "published"))
-        action = _get(record, "eventType")
-        identity = _short_name(_get(record, "actor", "alternateId"))
-        ip = _get(record, "client", "ipAddress")
-        success = _get(record, "outcome", "result") == "SUCCESS"
-    elif source == "aws":
-        when = _parse_iso(_get(record, "eventTime"))
-        action = _get(record, "eventName")
-        name = _get(record, "userIdentity", "userName")
-        principal = _get(record, "userIdentity", "principalId")
-        if not name and _get(record, "userIdentity", "type") == "AssumedRole" and principal:
-            name = principal.split(":")[-1]     # "AROAEXAMPLE:dana.reyes@..." holds the person
-        identity = _short_name(name)
-        ip = _get(record, "sourceIPAddress")
-        success = not _get(record, "errorCode")
-        key = _get(record, "userIdentity", "accessKeyId")
-        if action == "GetObject":
-            bucket = _get(record, "requestParameters", "bucketName")
-            name = _get(record, "requestParameters", "key")
-            target = f"{bucket}/{name}" if bucket and name else None
-        elif action == "CreateAccessKey":
-            target = _get(record, "responseElements", "accessKey", "accessKeyId")
-    else:
-        millis = _get(record, "@timestamp")
-        when = millis // 1000 if type(millis) is int else None   # type(), as True is also an int
-        action = _get(record, "action")
-        login = _get(record, "actor")
-        if login:
-            identity = logins.get(login.lower(), login.lower())
-        ip = _get(record, "actor_ip")
-        success = True
-        target = _get(record, "repo")
-    if when is None or not action:
+    except ValueError:                          # such as "cloudtrail.amazonaws.com"
         return None
-    return {"time": when, "source": source, "identity": identity, "ip": _valid_ip(ip),
-            "action": action, "success": success, "target": target, "key": key}
+
+
+def make_event(time, source, identity, ip, action, success, target=None, key=None):
+    if time is None or action is None:
+        return None
+    return {"time": time, "source": source, "identity": identity, "ip": ip, "action": action,
+            "success": success, "target": target, "key": key}
+
+
+def normalise_github(record, logins):
+    millis = get(record, "@timestamp")
+    if not isinstance(millis, int):
+        return None
+    login = get(record, "actor")
+    identity = logins.get(login.lower(), login.lower()) if login else None
+    return make_event(millis // 1000, "github", identity, get(record, "actor_ip"),
+                      get(record, "action"), True, target=get(record, "repo"))
+
+
+def normalise_idp(record):
+    return make_event(parse_time(get(record, "published")), "idp",
+                      short_name(get(record, "actor", "alternateId")),
+                      get(record, "client", "ipAddress"), get(record, "eventType"),
+                      get(record, "outcome", "result") == "SUCCESS")
+
+
+def aws_identity(record):
+    name = get(record, "userIdentity", "userName")
+    principal = get(record, "userIdentity", "principalId")
+    if not name and principal and get(record, "userIdentity", "type") == "AssumedRole":
+        name = principal.split(":")[-1]         # "AROA1:dana.reyes@..." holds the person
+    return short_name(name)
+
+
+def aws_target(record):
+    action = get(record, "eventName")
+    if action == "CreateAccessKey":
+        return get(record, "responseElements", "accessKey", "accessKeyId")
+    if action == "GetObject":
+        bucket = get(record, "requestParameters", "bucketName")
+        name = get(record, "requestParameters", "key")
+        if bucket and name:
+            return f"{bucket}/{name}"
+    return None
+
+
+def normalise_aws(record):
+    return make_event(parse_time(get(record, "eventTime")), "aws", aws_identity(record),
+                      valid_ip(get(record, "sourceIPAddress")), get(record, "eventName"),
+                      get(record, "errorCode") is None, target=aws_target(record),
+                      key=get(record, "userIdentity", "accessKeyId"))
 
 
 def load_all(folder):
     logins = load_context(folder)["github_logins"]
     events, bad = [], 0
     for source in ("idp", "aws", "github"):
-        with open(Path(folder) / f"{source}.jsonl", encoding="utf-8") as f:
-            for line in f:
+        with open(Path(folder) / f"{source}.jsonl", encoding="utf-8") as file:
+            for line in file:
                 if not line.strip():
                     continue
                 try:
-                    event = normalise(source, json.loads(line), logins)
+                    record = json.loads(line)
                 except json.JSONDecodeError:
-                    event = None
+                    bad += 1
+                    continue
+                if source == "idp":
+                    event = normalise_idp(record)
+                elif source == "aws":
+                    event = normalise_aws(record)
+                else:
+                    event = normalise_github(record, logins)
                 if event is None:
                     bad += 1
                 else:
                     events.append(event)
-    events.sort(key=lambda e: e["time"])        # sort is stable, so ties keep their order
+    events.sort(key=lambda e: e["time"])        # equal times keep their order
     return events, bad
 
 
@@ -115,22 +132,15 @@ def spray_starts(timeline, min_users, minutes):
     failures = defaultdict(list)
     for e in timeline:
         if e["action"] == PASSWORD and not e["success"] and e["ip"] and e["identity"]:
-            failures[e["ip"]].append((e["time"], e["identity"]))
+            failures[e["ip"]].append(e)
     starts = {}
     for ip, items in failures.items():
-        items.sort()
-        users = Counter()                       # failures per identity inside the window
-        right = 0
-        for time, identity in items:            # try each failure as the start of a window
-            while right < len(items) and items[right][0] <= time + minutes * 60:
-                users[items[right][1]] += 1
-                right += 1
+        for i, first in enumerate(items):       # try each failure as the start of a window
+            end = first["time"] + minutes * 60
+            users = {e["identity"] for e in items[i:] if e["time"] <= end}
             if len(users) >= min_users:
-                starts[ip] = time
+                starts[ip] = first["time"]
                 break
-            users[identity] -= 1                # this failure leaves the window
-            if users[identity] == 0:
-                del users[identity]
     return starts
 
 
@@ -175,7 +185,7 @@ def pivot(timeline, seeds, shared_ips):
         changed = False
         for (identity, ip), first in first_use.items():
             if ip not in ips and identity in since and first >= since[identity]:
-                ips.add(ip)                     # new for this identity, so attacker controlled
+                ips.add(ip)                     # new for this identity, so it is the attacker's
                 changed = True
             if ip in ips and first < since.get(identity, float("inf")):
                 since[identity] = first         # joins, or was compromised earlier than we knew
