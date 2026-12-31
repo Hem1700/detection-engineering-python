@@ -4,6 +4,7 @@
     python3 check.py 3 --solution   run the same checks on the model answer
 """
 import importlib.util
+import subprocess
 import sys
 from pathlib import Path
 
@@ -27,6 +28,9 @@ def main():
     if not folders:
         sys.exit(f"There is no level {level}.")
     folder = folders[0]
+    if (folder / "problems.py").exists():
+        extra = ["--solution"] if "--solution" in sys.argv else []
+        sys.exit(subprocess.call([sys.executable, str(folder / "problems.py")] + extra))
     if not (folder / "tests.py").exists():
         sys.exit(f"Level {level} has no automatic check. Open {folder.name}/ and follow the notes.")
 

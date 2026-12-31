@@ -67,7 +67,6 @@ Mission 3: the first line had no closing quote (`SyntaxError`), and `prnt` was a
 - **Q1: C.** One source and many accounts is a spray. Failures per account shows only 1 each.
 - **Q2: A.** A Counter gives 0 and doesn't add the key.
 - **Q3: D.** Minute 9 is in window 0 and minute 10 is in window 1, so each holds only 3 users.
-- **Q4:** `print(Counter(users).most_common(2))`
 
 ## Level 8
 - **Q1: A.** Never lose the alert, and never present "unknown" as "clean".
