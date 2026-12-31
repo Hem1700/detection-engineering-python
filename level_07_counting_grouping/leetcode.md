@@ -1,6 +1,6 @@
 # LeetCode practice list
 
-36 problems, in the order I'd do them. Done so far: 3. Put an `x` in the box when you finish one.
+36 problems, in the order I'd do them. Done so far: 10. Put an `x` in the box when you finish one.
 
 **You don't need all of them.** Move to the next step when you can solve two in a row without help.
 
@@ -21,13 +21,13 @@ Go through a list, check each item, and count or remember something. Do 4 or 5 o
 |---|---|---|---|
 | [x] | [Richest Customer Wealth](https://leetcode.com/problems/richest-customer-wealth/) | Easy | keep the best one so far |
 | [x] | [Count Items Matching a Rule](https://leetcode.com/problems/count-items-matching-a-rule/) | Easy | loop, compare, count |
-| [ ] | [Number of Employees Who Met the Target](https://leetcode.com/problems/number-of-employees-who-met-the-target/) | Easy | "at least" is `>=` |
-| [ ] | [Running Sum of 1d Array](https://leetcode.com/problems/running-sum-of-1d-array/) | Easy | a total that grows inside the loop |
-| [ ] | [Find Numbers with Even Number of Digits](https://leetcode.com/problems/find-numbers-with-even-number-of-digits/) | Easy | a loop with one decision |
-| [ ] | [Kids With the Greatest Number of Candies](https://leetcode.com/problems/kids-with-the-greatest-number-of-candies/) | Easy | find the biggest first, then compare |
-| [ ] | [Fizz Buzz](https://leetcode.com/problems/fizz-buzz/) | Easy | the order of `if` and `elif` |
-| [ ] | [Number of Senior Citizens](https://leetcode.com/problems/number-of-senior-citizens/) | Easy | cut a piece out of a text, then compare |
-| [ ] | [Max Consecutive Ones](https://leetcode.com/problems/max-consecutive-ones/) | Easy | a streak that goes back to 0, as in Level 4 |
+| [x] | [Number of Employees Who Met the Target](https://leetcode.com/problems/number-of-employees-who-met-the-target/) | Easy | "at least" is `>=` |
+| [x] | [Running Sum of 1d Array](https://leetcode.com/problems/running-sum-of-1d-array/) | Easy | a total that grows inside the loop |
+| [x] | [Find Numbers with Even Number of Digits](https://leetcode.com/problems/find-numbers-with-even-number-of-digits/) | Easy | a loop with one decision |
+| [x] | [Kids With the Greatest Number of Candies](https://leetcode.com/problems/kids-with-the-greatest-number-of-candies/) | Easy | find the biggest first, then compare |
+| [x] | [Fizz Buzz](https://leetcode.com/problems/fizz-buzz/) | Easy | the order of `if` and `elif` |
+| [x] | [Number of Senior Citizens](https://leetcode.com/problems/number-of-senior-citizens/) | Easy | cut a piece out of a text, then compare |
+| [x] | [Max Consecutive Ones](https://leetcode.com/problems/max-consecutive-ones/) | Easy | a streak that goes back to 0, as in Level 4 |
 
 ## Step 2: Have I seen this before?
 
