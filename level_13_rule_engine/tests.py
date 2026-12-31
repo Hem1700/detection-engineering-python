@@ -19,6 +19,7 @@ def run(lab, check):
     check("cidr inside", True, m, "10.1.0.5", "cidr", "10.1.0.0/16")
     check("cidr is not text matching", False, m, "10.100.0.1", "cidr", "10.1.0.0/16")
     check("cidr on a bad IP", False, m, "AWS Internal", "cidr", "10.1.0.0/16")
+    check("cidr on a number", False, m, 167837701, "cidr", "10.1.0.0/16")
     check("None never matches", False, m, None, "contains", "x")
 
     def unknown():

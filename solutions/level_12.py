@@ -79,7 +79,7 @@ def suspicious_command(command):
         reasons.add("encoded")
     if re.search(r"downloadstring|downloadfile|invoke-webrequest|\biwr\b", text, re.IGNORECASE):
         reasons.add("download")
-    for flag in re.findall(r"-(w\w*)\s+hidden\b", text, re.IGNORECASE):
+    for flag in re.findall(r"\s-(w\w*)\s+hidden\b", text, re.IGNORECASE):
         if "windowstyle".startswith(flag.lower()):
             reasons.add("hidden")
     return sorted(reasons)

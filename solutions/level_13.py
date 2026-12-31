@@ -22,6 +22,8 @@ def match_value(value, modifier, expected):
     if modifier == "gte":
         return isinstance(value, (int, float)) and value >= expected
     if modifier == "cidr":
+        if not isinstance(value, str):  # ipaddress would accept a plain number
+            return False
         try:
             return ipaddress.ip_address(value) in ipaddress.ip_network(expected)
         except ValueError:

@@ -6,6 +6,7 @@ from statistics import mean, median, pstdev
 
 
 def robust_z(value, history):
+    """How unusual is value compared with history? Return a float, or None with fewer than 5 values."""
     return None
 
 
@@ -21,6 +22,7 @@ def dns_suspects(queries, min_unique=20, min_entropy=3.0):
 
 
 def is_beacon(times, min_events=6, max_cv=0.1):
+    """times: seconds, any order. Return True if the gaps between them are machine-like regular."""
     return None
 
 
