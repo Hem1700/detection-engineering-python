@@ -1,6 +1,6 @@
 # LeetCode practice list
 
-36 problems, in the order I'd do them. Done so far: 10. Put an `x` in the box when you finish one.
+36 problems, in the order I'd do them. Done so far: 16. Put an `x` in the box when you finish one.
 
 **You don't need all of them.** Move to the next step when you can solve two in a row without help.
 
@@ -36,12 +36,12 @@ Use a set and `in`. Ask first, then add. Help: Part C.
 | Done | Problem | Difficulty | What it practises |
 |---|---|---|---|
 | [x] | [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) | Easy | the basic pattern |
-| [ ] | [First Letter to Appear Twice](https://leetcode.com/problems/first-letter-to-appear-twice/) | Easy | ask first, then add |
-| [ ] | [Jewels and Stones](https://leetcode.com/problems/jewels-and-stones/) | Easy | `in` while you count |
-| [ ] | [Check if the Sentence Is Pangram](https://leetcode.com/problems/check-if-the-sentence-is-pangram/) | Easy | how many different letters? |
-| [ ] | [Intersection of Two Arrays](https://leetcode.com/problems/intersection-of-two-arrays/) | Easy | what is in both? Like a blocklist |
-| [ ] | [Unique Email Addresses](https://leetcode.com/problems/unique-email-addresses/) | Easy | clean up the text first, then use a set |
-| [ ] | [Contains Duplicate II](https://leetcode.com/problems/contains-duplicate-ii/) | Easy | remember **where** you saw it: a dictionary |
+| [x] | [First Letter to Appear Twice](https://leetcode.com/problems/first-letter-to-appear-twice/) | Easy | ask first, then add |
+| [x] | [Jewels and Stones](https://leetcode.com/problems/jewels-and-stones/) | Easy | `in` while you count |
+| [x] | [Check if the Sentence Is Pangram](https://leetcode.com/problems/check-if-the-sentence-is-pangram/) | Easy | how many different letters? |
+| [x] | [Intersection of Two Arrays](https://leetcode.com/problems/intersection-of-two-arrays/) | Easy | what is in both? Like a blocklist |
+| [x] | [Unique Email Addresses](https://leetcode.com/problems/unique-email-addresses/) | Easy | clean up the text first, then use a set |
+| [x] | [Contains Duplicate II](https://leetcode.com/problems/contains-duplicate-ii/) | Easy | remember **where** you saw it: a dictionary |
 
 ## Step 3: Counting
 
