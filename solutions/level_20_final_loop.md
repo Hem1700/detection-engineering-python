@@ -3,10 +3,14 @@
 These are examples of strong answers, not the only correct ones. Every threshold here is a **starting point**. Set the
 real one from a backtest on your own logs. Capacity numbers use the prompt's figures, and extra assumptions are marked.
 
-Back to [the loop](../level_20_final_loop/loop.md), [rapid fire](../level_20_final_loop/rapid_fire.md) or
-[the scorecard](../level_20_final_loop/scorecard.md).
+Back to [the loop](../level_20_final_loop/mock_loop.md),
+[rapid fire](../level_20_final_loop/mock_loop.md#rapid-fire-30-questions) or
+[the scorecard](../level_20_final_loop/mock_loop.md#scorecard).
 
 # Round 1: coding
+
+Problem A is number 4 in [problems.py](../level_20_final_loop/problems.py), and Problem B is number 8. The code for all
+eight problems is in [level_20.py](level_20.py). There, Problem B reuses the smaller functions.
 
 ## Problem A: payout takeover with late events
 

@@ -3,23 +3,32 @@
 Five rounds, about four and a half hours with breaks. Read [notes.md](notes.md) first. These are practice questions
 written for this course. They are not any company's real questions.
 
+This file holds everything that you do out loud or on paper:
+
+| Part | Use it for |
+|---|---|
+| [Study plans](#study-plans) | Choosing what to do in the days you have. Start here |
+| Rounds 1 to 5, below | The timed mock loop |
+| [Rapid fire](#rapid-fire-30-questions) | 30 short technical questions, easier to hard |
+| [Scorecard](#scorecard) | Scoring each round and finding the level to review |
+
 ## Rules
 
 - Use a timer. Stop when it rings, even in the middle of a sentence.
 - Speak out loud and record yourself. A friend who reads out the prompts and follow-ups is even better.
 - Do the first loop without notes, search or AI tools.
-- Score each round with [scorecard.md](scorecard.md) before you open
+- Score each round with the [scorecard](#scorecard) before you open
   [the solutions](../solutions/level_20_final_loop.md).
 
 There is enough material for more than one loop, so don't read ahead.
 
-**How to read this page.** Each problem, threat, prompt and scenario has a part called "What is being asked". It explains
+**How to read this page.** Each threat, prompt and scenario has a part called "What is being asked". It explains
 the task and the unusual words, and it lists what a complete answer contains. It doesn't give the answer. You may read
 these parts before you start the timer, but only for the exercise you are about to do.
 
 | Round | Time | First loop | Later loops |
 |---|---|---|---|
-| 1. Coding | 60 min | Problems A and B | Redo one of them in an empty file |
+| 1. Coding | 60 min | Problems A and B (4 and 8 in `problems.py`) | Redo one of them in an empty file |
 | 2. Detection design | 50 min | Threats 1 and 2 | Threats 3 and 4 |
 | Break | 15 min | | |
 | 3. System design | 45 min | Prompt 1 | Prompt 2, then 3 |
@@ -31,288 +40,26 @@ these parts before you start the timer, but only for the exercise you are about 
 
 # Round 1: coding (60 minutes)
 
+The two problems are in [problems.py](problems.py): **Problem A** is number 4, and **Problem B** is number 8.
+
+The smaller problems 1 to 3 lead up to Problem A, and 5 to 7 lead up to Problem B. Solve those on an earlier day. In
+the timed round, solve only the two big ones.
+
 30 minutes for each problem: 4 to clarify and plan, 18 to write, 8 to test and discuss. Use Python's standard library
 only. If you can't finish, get a simple version working and describe the rest.
 
+A real interview has no ready-made tests. So test your code by hand first, on inputs that you choose. Run these last:
+
+```text
+python3 level_20_final_loop/problems.py 4
+python3 level_20_final_loop/problems.py 8
+```
+
+Then answer the follow-up questions out loud. They are under "Interview questions" in
+[notes.md](notes.md#interview-questions).
+
 **What a complete answer contains:** your questions and assumptions, a short plan in words, working code, tests that you
 run or trace by hand, the time and memory cost, and an answer to each follow-up.
-
-## Problem A: payout takeover with late events
-
-A thief signs in to a customer's account from a new device, changes the bank account that receives payouts, then
-withdraws money to it. Events reach you **out of order** and sometimes **twice**.
-
-**What is being asked:** Write a class that receives events one at a time and reports stolen accounts. The difficulty is
-time. The network can deliver an old event after a newer one, so you must wait a little before you judge anything.
-
-| Word | Meaning |
-|---|---|
-| Payout | Money that the company sends to a customer's bank account |
-| Withdrawal | The customer moves money out |
-| Account takeover | A thief controls somebody else's account |
-| `lateness` | How many minutes you are willing to wait for events that arrive late |
-| Watermark | A moving line in time. You no longer wait for anything older than this line |
-| Waiting event | An event that you have received but not judged yet |
-| Judge | Look at an event with the alert rule, and decide whether to alert |
-
-Write a class:
-
-```text
-TakeoverDetector(window, lateness)
-    process(event)  -> list of alerts that became certain because of this event
-    flush()         -> list of alerts from everything still waiting (used at the end)
-    dropped         -> how many events arrived too late
-```
-
-Times are whole minutes. Every event has `id`, `time`, `account` and `type`:
-
-| `type` | Extra fields |
-|---|---|
-| `login` | `device`, `new_device` (`True` or `False`) |
-| `payout_changed` | `payout` |
-| `withdrawal` | `payout`, `amount` |
-
-**Input, output and state**
-
-| Part | You get | You return or keep |
-|---|---|---|
-| `TakeoverDetector(window, lateness)` | Two whole numbers of minutes, such as `60` and `10` | A new detector. `dropped` starts at `0` |
-| `process(event)` | One event dict | A list of the alerts from the events judged in this call. `[]` if there are none |
-| `flush()` | Nothing | A list of the alerts from judging **every** event still waiting, in the same order as in step 4 below. `[]` if there are none. Nothing waits afterwards |
-| `dropped` | | A whole number that you can read at any time |
-
-`payout` is the ID of a bank account, such as `"P7"`. `account` is the customer. `device` is the ID of a phone or
-computer. An alert is a dict with exactly these five keys:
-
-| Key | Where the value comes from |
-|---|---|
-| `account` | the withdrawal |
-| `device` | the login from a new device |
-| `payout` | the withdrawal |
-| `amount` | the withdrawal |
-| `time` | the withdrawal |
-
-**Handling time**
-
-1. The clock is the highest `time` received so far. The **watermark** is the clock minus `lateness`.
-2. If a new event's `time` is below the watermark, drop it and add 1 to `dropped`.
-3. If its `id` is already waiting, ignore it.
-4. Otherwise keep it waiting. Then judge every waiting event whose `time` is **below** the watermark, oldest first.
-   In the same minute, judge logins first, then payout changes, then withdrawals.
-
-Do these four steps in this order for every call to `process`. Some points in more detail:
-
-- The clock includes the event that has just arrived, and it never moves back.
-- Step 2 comes before step 3. A repeat of an event whose time is already below the watermark is dropped and counted. A
-  repeat of an event that is still waiting is ignored and **not** counted.
-- An event exactly at the watermark isn't too late. It is kept, and it isn't judged yet.
-- An event at the edge can wait for a long time if no newer event arrives. `flush` exists for that.
-
-**The rule.** Alert on a withdrawal when the same account had:
-
-- a payout change to the **same** `payout` earlier or in the same minute. Use the latest such change;
-- before that change, or in the same minute, a login from a new device. Use the latest one;
-- at most `window` minutes from that login to the withdrawal. Exactly `window` still counts.
-
-Raise at most one alert for each payout change. An alert looks like the ones below. Memory must not grow forever.
-
-The rule in more detail:
-
-- "Same account" applies to all three events. Two customers never mix.
-- A login with `new_device` set to `False` never counts for this rule. It doesn't cancel an earlier login from a new
-  device either.
-- "Before that change" is about the login and the change. A login from a new device **after** the change doesn't count
-  for that change.
-- Each payout change can lead to one alert. After a second change to the same `payout`, a withdrawal belongs to that
-  later change, so it can alert again.
-- "Earlier" is about the `time` field, never about the order of arrival.
-- "Memory must not grow forever" means that you forget data that can no longer lead to an alert.
-
-**Example 1**
-
-```python
-d = TakeoverDetector(window=60, lateness=10)
-arrivals = [
-    {"id": 1, "time": 100, "account": "A", "type": "login", "device": "dev-9", "new_device": True},
-    {"id": 3, "time": 112, "account": "A", "type": "withdrawal", "payout": "P7", "amount": 900},
-    {"id": 2, "time": 108, "account": "A", "type": "payout_changed", "payout": "P7"},
-    {"id": 2, "time": 108, "account": "A", "type": "payout_changed", "payout": "P7"},
-    {"id": 4, "time": 125, "account": "B", "type": "login", "device": "dev-1", "new_device": False},
-    {"id": 5, "time": 90, "account": "B", "type": "payout_changed", "payout": "P2"},
-]
-for event in arrivals:
-    print(event["id"], d.process(event))
-print("dropped", d.dropped, "flush", d.flush())
-```
-
-```text
-1 []
-3 []
-2 []
-2 []
-4 [{'account': 'A', 'device': 'dev-9', 'payout': 'P7', 'amount': 900, 'time': 112}]
-5 []
-dropped 1 flush []
-```
-
-The withdrawal arrived before the payout change, and the alert still fires. It appears when event 4 moves the
-watermark to 115.
-
-**Example 2**
-
-```python
-d = TakeoverDetector(window=60, lateness=10)
-for event in [
-    {"id": 1, "time": 0, "account": "A", "type": "login", "device": "dev-9", "new_device": True},
-    {"id": 2, "time": 5, "account": "A", "type": "payout_changed", "payout": "P7"},
-    {"id": 3, "time": 8, "account": "A", "type": "withdrawal", "payout": "P1", "amount": 50},
-    {"id": 4, "time": 60, "account": "A", "type": "withdrawal", "payout": "P7", "amount": 400},
-    {"id": 5, "time": 60, "account": "A", "type": "withdrawal", "payout": "P7", "amount": 400},
-]:
-    d.process(event)
-print(d.flush())
-```
-
-```text
-[{'account': 'A', 'device': 'dev-9', 'payout': 'P7', 'amount': 400, 'time': 60}]
-```
-
-Event 3 goes to the old bank account, so it doesn't count. Event 4 is exactly 60 minutes after the login, so it
-does. Event 5 belongs to a payout change that already alerted.
-
-**Follow-ups**
-
-1. How does `lateness` trade speed against accuracy? How would you choose it?
-2. One event arrives with a time in the year 2099. What happens to your detector, and how do you protect it?
-3. What does your memory depend on? How would you run this on ten machines?
-4. The process restarts. What is lost, and what would you do about it?
-5. The thief waits 61 minutes. What now?
-
-## Problem B: how far did the stolen key reach?
-
-An AWS access key was stolen. The thief may have used it to get more credentials, and used those to get still more.
-Find every credential that came from it and every action taken with them.
-
-**What is being asked:** Write one function that starts at a stolen key and follows every new key that it created, then
-the keys that those created, and so on. It is like following a family tree from one ancestor downwards.
-
-| Word | Meaning |
-|---|---|
-| Access key | An ID and a secret that let a program use AWS. The logs show only the ID |
-| Credential | Anything that proves who you are. Here it always means an access key, identified by its ID |
-| CloudTrail record | One entry of the AWS activity log: one call by one key |
-| `AssumeRole` | A call that borrows the permissions of a role and gets a temporary key for it |
-| `GetSessionToken`, `GetFederationToken` | Two other calls that return a temporary key |
-| `CreateAccessKey` | A call that makes a new long-lasting key |
-| `eventID` | The unique ID of one record. The same record can be delivered twice |
-| Denied | AWS refused the call. The record then has an `errorCode` |
-| Blast radius | Everything that the attacker could reach |
-
-```text
-blast_radius(events, stolen_key, since) -> {"credentials": {...}, "events": [...]}
-```
-
-`events` is a list of simplified CloudTrail records in **any order**. These calls return a new credential:
-
-| `eventName` | Where the new key ID is |
-|---|---|
-| `AssumeRole`, `GetSessionToken`, `GetFederationToken` | `responseElements.credentials.accessKeyId` |
-| `CreateAccessKey` | `responseElements.accessKey.accessKeyId` |
-
-The caller's key is in `userIdentity.accessKeyId`.
-
-A dot means one level deeper: `userIdentity.accessKeyId` is the field `accessKeyId` inside the dict `userIdentity`.
-
-**Input and output**
-
-| You get | Type | Sample |
-|---|---|---|
-| `events` | list of dicts, in any order | see `record(...)` in Example 1 |
-| `stolen_key` | text | `"AKIA-STOLEN"` |
-| `since` | text: the time from which the thief had the key | `"2026-03-02T10:00:00Z"` |
-
-The fields you need from each record are `eventID`, `eventTime` (text like `since`), `eventName`,
-`userIdentity.accessKeyId` and, for the new key, the field in the table above.
-
-| You return | Type | If the stolen key did nothing |
-|---|---|---|
-| `credentials` | dict of key ID to a list of key IDs | only the stolen key, with itself as its path |
-| `events` | sorted list of `eventID` values | `[]` |
-
-1. Ignore what `stolen_key` did before `since`, including credentials it created then. The time `since` itself counts.
-   Times look like `2026-03-02T10:00:00Z`.
-2. `credentials` maps each reached key to its **path**: the list of keys from the stolen key to that one. The stolen
-   key is always included.
-3. `events` lists the `eventID` of every action by those credentials, including denied ones, sorted by time and then
-   by `eventID`. Count a repeated `eventID` once.
-4. Any nested field can be missing or `None`. A record without a caller key, an ID or a valid time is skipped.
-5. CloudTrail times have a precision of one second. A key can be created and used in the same second.
-
-The rules in more detail:
-
-- Rule 1 is only about the stolen key itself. An action by it exactly at `since` is included.
-- A path starts with the stolen key and ends with the reached key. A key made directly by the stolen key has a path of
-  two items.
-- The call that creates a key is itself an action of the **caller**, so its `eventID` is in `events`.
-- Actions by keys that you didn't reach are left out, even if they happened at the same time.
-- Rule 5 means that the records of one second can be in any order. Your result must not depend on that order.
-- The order of the keys inside the `credentials` dict isn't part of the task.
-
-**Example 1**
-
-```python
-def record(event_id, time, key, name, new_key=None):
-    response = None
-    if new_key and name == "CreateAccessKey":
-        response = {"accessKey": {"accessKeyId": new_key}}
-    elif new_key:
-        response = {"credentials": {"accessKeyId": new_key}}
-    return {"eventID": event_id, "eventTime": f"2026-03-02T{time}Z", "eventName": name,
-            "userIdentity": {"accessKeyId": key}, "responseElements": response}
-
-events = [
-    record("e5", "10:09:00", "AKIA-BACKUP", "ListUsers"),
-    record("e1", "09:00:00", "AKIA-STOLEN", "AssumeRole", "ASIA-OLD"),
-    record("e3", "10:05:00", "ASIA-ADMIN", "CreateAccessKey", "AKIA-BACKUP"),
-    record("e2", "10:01:00", "AKIA-STOLEN", "AssumeRole", "ASIA-ADMIN"),
-    record("e4", "10:06:00", "AKIA-OTHER", "ListBuckets"),
-    record("e6", "09:30:00", "ASIA-OLD", "ListBuckets"),
-]
-result = blast_radius(events, "AKIA-STOLEN", "2026-03-02T10:00:00Z")
-for key, path in result["credentials"].items():
-    print(key, path)
-print(result["events"])
-```
-
-```text
-AKIA-STOLEN ['AKIA-STOLEN']
-ASIA-ADMIN ['AKIA-STOLEN', 'ASIA-ADMIN']
-AKIA-BACKUP ['AKIA-STOLEN', 'ASIA-ADMIN', 'AKIA-BACKUP']
-['e2', 'e3', 'e5']
-```
-
-(The key IDs are shortened so they are easy to read. Real ones are longer.)
-
-**Example 2:** a refused call creates nothing, but it is still an action.
-
-```python
-denied = {"eventID": "e1", "eventTime": "2026-03-02T10:00:00Z", "eventName": "AssumeRole",
-          "errorCode": "AccessDenied", "userIdentity": {"accessKeyId": "AKIA-STOLEN"},
-          "responseElements": None}
-print(blast_radius([denied, denied, {"eventID": "e2"}], "AKIA-STOLEN", "2026-03-02T10:00:00Z"))
-```
-
-```text
-{'credentials': {'AKIA-STOLEN': ['AKIA-STOLEN']}, 'events': ['e1']}
-```
-
-**Follow-ups**
-
-1. What is the time and memory cost?
-2. Rule 1 trusts `since`. What if the key was stolen earlier than you think?
-3. Which ways of keeping access does this function miss?
-4. You disable the stolen key. Which of the other credentials still work?
-5. How do you handle a year of logs that don't fit in memory?
 
 ---
 
@@ -967,7 +714,284 @@ Finish by asking them two or three questions of your own. Good ones:
 
 # After the loop
 
-1. Fill in [scorecard.md](scorecard.md) while your memory is fresh.
+1. Fill in the [scorecard](#scorecard) while your memory is fresh.
 2. Read [the solutions](../solutions/level_20_final_loop.md) and score yourself again.
 3. Write down three things to fix. Not ten.
 4. Rest for a day before the next full loop.
+
+---
+
+# Rapid fire: 30 questions
+
+Answer each one out loud in 30 to 60 seconds. Aim for two to four sentences: the answer, why it matters for detection,
+and one limit. The last ten may need 90 seconds and some arithmetic.
+
+If you don't know, say so and explain how you'd find out. Then mark the question and come back to it.
+
+Answers are in [the solutions](../solutions/level_20_final_loop.md). Scoring is in the
+[scorecard](#score-rapid-fire).
+
+## Easier (1 to 10)
+
+1. **Cloud:** What is the difference between CloudTrail management events and data events?
+2. **Endpoint:** What do Windows Security events 4624, 4625 and 4688 record?
+3. **Identity:** Which kinds of multi-factor authentication (MFA) resist phishing, and why?
+4. **Statistics:** Define precision and recall. Which one do analysts feel every day?
+5. **Cloud:** An access key ID starts with `ASIA` instead of `AKIA`. What does that tell you?
+6. **Network:** What can VPC (virtual private cloud) flow logs tell you, and what can they not?
+7. **Kubernetes:** What does the Kubernetes audit log record, and what does it miss?
+8. **Detection engineering:** What do you gain by keeping detections as code?
+9. **Endpoint:** In event 4624, what do logon types 2, 3 and 10 mean?
+10. **Detection engineering:** Why send an alert twice rather than risk losing it, and how do you make that harmless?
+
+## Medium (11 to 20)
+
+11. **Cloud:** Which attack does IMDSv2, version 2 of the AWS instance metadata service, make harder?
+12. **Identity:** What is the difference between an access token, a refresh token and an ID token?
+13. **Endpoint:** An attacker clears the Windows Security log. What do you still see?
+14. **Endpoint:** What does PowerShell event 4104 give you that event 4688 doesn't?
+15. **Identity:** How does Kerberoasting work, and which event helps you find it?
+16. **Kubernetes:** Which fields in a pod creation request suggest a container escape attempt?
+17. **Network:** What is a TLS client fingerprint such as JA3 or JA4 good for, and how does it fail?
+18. **Identity:** How does an adversary-in-the-middle phishing page get past push MFA, and what would you alert on?
+19. **Detection engineering:** A rule has been silent for 90 days. How do you prove that it still works?
+20. **AI security:** What is indirect prompt injection, and how can it reach an alert triage agent?
+
+## Hard (21 to 30)
+
+21. **Statistics:** 2,000,000 events a day, 20 of them malicious. A rule catches 95% of attacks and has a 0.1% false
+    positive rate. What is its precision?
+22. **Cloud:** A role trusts a CI (continuous integration) provider through OpenID Connect (OIDC). What mistake lets
+    any repository on that provider assume it, and what would you see in CloudTrail?
+23. **Endpoint and identity:** What is DCSync, and how do you detect it?
+24. **Kubernetes:** Which role-based access control (RBAC) permissions let a user gain more power than they appear
+    to have?
+25. **Network and statistics:** Malware checks in every 60 seconds with random jitter spread evenly up to 50% either
+    way. What is the coefficient of variation of the gaps? Will a limit of 0.1 catch it?
+26. **Detection engineering:** You tuned a threshold on last month's logs and it gives perfect results on last month's
+    logs. What is wrong?
+27. **Statistics:** Two analysts each mark 90% of alerts benign, and they agree on 90% of alerts. Is that good
+    agreement?
+28. **AI security:** Which three abilities make an AI agent dangerous when it has all of them together?
+29. **AI security:** Why is "auto-close when the model is at least 95% confident" not a safe rule?
+30. **AI security and statistics:** A new model version has the same overall accuracy as the old one. How do you decide
+    whether to release it?
+
+---
+
+# Scorecard
+
+Score each line right after the round: **1** weak, **2** good, **3** strong. Use the descriptions, not your mood.
+Listen to your recording for at least one round, because we remember ourselves as clearer than we were.
+
+This is a study tool. Real interviewers use their own scales.
+
+| Round total (out of 15) | Meaning |
+|---|---|
+| 13 to 15 | Ready. Keep it warm, don't over-practise |
+| 10 to 12 | Solid. Fix the lines where you scored 1 |
+| 5 to 9 | Go back to the levels in the guide below |
+
+## Score round 1: coding
+
+| Line | 1 weak | 2 good | 3 strong | Score |
+|---|---|---|---|---|
+| Clarify and plan | Starts typing at once | Asks about format and size, states a plan | Also finds the hard case first (late events, same-second events) | |
+| Correctness | Fails a given example | Passes the examples | Also passes your own edge cases: exact limits, repeats, missing fields | |
+| Code quality | One long block, unclear names | Small functions, clear names | Easy to change, with state and rules kept apart | |
+| Testing | "It should work" | Runs a normal and an empty case | Tests limits and order out loud, and predicts the result before running | |
+| Trade-offs | None, or only "use more servers" | Gives time and memory cost | Explains memory expiry, splitting by key and restarts | |
+
+## Score round 2: detection design
+
+| Line | 1 weak | 2 good | 3 strong | Score |
+|---|---|---|---|---|
+| Threat and stages | Repeats the question | Names the stages | Chooses the best stage to detect and says why | |
+| Data | "The logs" | Right source and useful fields | Also covers gaps, delay and what is not collected | |
+| Logic | Vague, or one signal only | Filter, group, window, threshold | Combines weak signals, and the threshold comes from a backtest | |
+| False positives and testing | "We'd tune it" | Names real causes, tests good and bad cases | Names the blind spot each exclusion creates, and simulates the whole chain | |
+| Response and gaps | Stops at the alert | First triage step and one gap | Weighs customer harm, says who decides, adds another layer for each gap | |
+
+## Score round 3: system design
+
+| Line | 1 weak | 2 good | 3 strong | Score |
+|---|---|---|---|---|
+| Requirements | Draws boxes at once | Asks about volume, delay and retention | Finds the requirement that shapes the design, such as "never lose events" | |
+| Arithmetic | None, or wrong by 10 times or more | Average and peak are right | Uses the numbers to make a decision, and marks assumptions | |
+| Design | Parts without a clear flow | Full path from source to human | Simple first version, deep on two hard parts | |
+| Failure and safety | Not mentioned | Handles a crash and a retry | Handles silent failure, floods, bad changes and an attacker inside | |
+| Choices | Lists tools | Explains one trade-off | Chooses, says what is given up, and orders the work | |
+
+## Score round 4: live incident
+
+| Line | 1 weak | 2 good | 3 strong | Score |
+|---|---|---|---|---|
+| Facts and guesses | Mixes them | Keeps them apart when asked | States facts, theories and the test that separates them | |
+| Changing course | Defends the first theory | Changes after a hint | Says at once which belief broke, and what follows | |
+| Containment | Too late, or destroys evidence | Reasonable action | Weighs both costs, keeps evidence, and checks that it worked | |
+| Scope | Only the first alert | Follows the identity or host | Follows sessions, new credentials, other victims and earlier dates | |
+| Communication | None | Regular updates | Short, honest about unknowns, right people, next update time | |
+
+## Score round 5: experience and leadership
+
+| Line | 1 weak | 2 good | 3 strong | Score |
+|---|---|---|---|---|
+| True and specific | General, or "we" all the time | Clear story with your own part | Survives three follow-ups with consistent detail | |
+| Result | "It went well" | A result | A number or a visible change, and how it was measured | |
+| Judgement | No choice described | Explains a choice | Explains the options you rejected and what it cost | |
+| Learning | No mistakes admitted | Names a lesson | Shows what you did differently later | |
+| Influence | Only your own tasks | Worked with others | Changed how a team works, without needing authority | |
+
+If you wrote "I haven't done this" honestly and gave a clear plan, count that as 2, not 1.
+
+## Score rapid fire
+
+One point for each question that you answered correctly in time and without bluffing.
+
+| Points | Meaning |
+|---|---|
+| 26 to 30 | Strong |
+| 20 to 25 | Good. Review the missed topics |
+| Below 20 | Do ten questions a day until it changes |
+
+A confident wrong answer counts as **minus 1**. Practise saying "I'm not sure, I'd check it this way".
+
+## Low score? Review this
+
+Pick at most three rows. Level numbers match the folders in this course. Level 18 is the investigation capstone with
+several log sources. Level 19 is about debugging and reviewing broken detections. In each level, reread `notes.md` and
+solve the problems that match your mistake again, in an empty file.
+
+| What went wrong | Review |
+|---|---|
+| Couldn't run a script or read an error message | 0, 19 |
+| Slips with types, comparisons or `None` | 1, 3 |
+| Lists, sets and slow lookups | 2, 9 |
+| Nested or missing fields | 3, 6, 12 |
+| Wrong branch, off-by-one at a threshold | 4, 5, 19 |
+| Long, tangled functions, or no tests | 5 |
+| Reading log files, one bad line breaks everything | 6, 12 |
+| Grouping, counting, removing repeats | 7 |
+| Calling an API, timeouts, retries | 8, 16 |
+| Ran out of time or went silent while coding | 9 |
+| Detection answers without a clear structure | 10 |
+| Sliding windows, late events, memory growth (Problem A) | 11, 16 |
+| Different log formats, encoded commands | 12 |
+| Rules as data, checking rules, one broken rule stops all | 13, 19 |
+| Multi-stage threats, linked credentials (Problem B), incidents | 14, 18 |
+| Baselines, base rates, sample size, jitter | 15 |
+| Lost or repeated alerts, crashes, silent sources | 16 |
+| AI safety: injection, redaction, evaluation | 9, 17 |
+| Incident scope, changing your theory, building a timeline | 14, 18 |
+| Couldn't find why a rule was silent or wrong | 19 |
+| Weak stories | 10 (mock interview, Round 4), and Round 5 above |
+
+## Record
+
+| Date | Coding | Detection | Design | Incident | Experience | Rapid fire | Top three fixes |
+|---|---|---|---|---|---|---|---|
+| | | | | | | | |
+| | | | | | | | |
+| | | | | | | | |
+
+---
+
+# Study plans
+
+Pick the plan that fits your real time. Do less, but do it out loud. One spoken answer teaches more than three that
+you only read.
+
+**In every plan**
+
+- Ask the recruiter about the format first (questions in [notes.md](notes.md)). Then change the plan to fit. If there
+  is no coding round, give that time to detection and incidents.
+- Your experience stories need time. Start them on day one.
+- Read a solution only after your own attempt.
+- Problems A and B are numbers 4 and 8 in [problems.py](problems.py). If one of them is new to you, solve the smaller
+  problems before it first: 1 to 3 for Problem A, and 5 to 7 for Problem B. That takes extra time.
+- Sleep beats one more topic.
+
+## Two days
+
+There is no time for new subjects. Practise showing what you know.
+
+| When | Do | Time |
+|---|---|---|
+| Day 1 morning | [notes.md](notes.md), then the structures from the Level 10 notes | 45 min |
+| | [Round 2](#round-2-detection-design-50-minutes): Threats 1 and 2, out loud, then the solutions | 90 min |
+| Day 1 afternoon | Round 1: Problem A with a timer, then study the solution | 75 min |
+| | Rapid fire 1 to 20 | 40 min |
+| Day 1 evening | Write five true stories as bullet points: situation, action, result, lesson | 60 min |
+| Day 2 morning | Round 3: Prompt 2 (AI triage), then redo its arithmetic without looking | 90 min |
+| | Round 4: Scenario B | 60 min |
+| Day 2 afternoon | Tell your five stories out loud, 3 minutes each, twice | 45 min |
+| | Rapid fire 21 to 30, and the ones you missed | 45 min |
+| | Reread the "stuck" table in [notes.md](notes.md). Prepare your questions for them | 20 min |
+| Day 2 evening | Check the time, link, camera, charger and water. Then stop | 15 min |
+
+Skip: Prompt 3, Scenario C, Threat 4 and all levels you haven't started.
+
+## One week
+
+About two hours a day, and a longer day 5.
+
+| Day | Do |
+|---|---|
+| 1 | Notes. Rapid fire 1 to 30 as a test, and mark the misses. Start a list of true stories |
+| 2 | Problem A, then its solution. Redo the Level 11 problem that felt hardest |
+| 3 | Threats 1 and 3, then solutions. Rapid fire misses |
+| 4 | Prompt 1 with all the arithmetic. Review the Level 16 notes |
+| 5 | **Mini loop (3 hours):** Problem B, Threat 2, Prompt 2, Scenario A. Fill in the [scorecard](#scorecard) |
+| 6 | Review the two weakest levels from the scorecard. Tell five stories to a person or a recorder |
+| 7 | Light day: Scenario B, rapid fire misses, your questions for them, the practical check. Stop by early evening |
+
+## Three weeks
+
+About 90 minutes on weekdays, and three to four hours on one weekend day. Finish unfinished levels in week 1.
+
+**Week 1: find the gaps**
+
+| Day | Do |
+|---|---|
+| 1 | Notes, and rapid fire 1 to 30 as a test |
+| 2 | Redo the alert batch problems of Level 9 in an empty file, with a timer |
+| 3 | Levels 11 and 14: redo the hardest problem of each one |
+| 4 | Level 15 notes: explain base rates out loud without looking |
+| 5 | Levels 16 and 17: answer the "Interview questions" in their `notes.md` out loud |
+| Weekend | **Loop 1, complete:** the "First loop" column in [the table above](#rules). Score it. Pick three fixes |
+
+**Week 2: fix them**
+
+| Day | Do |
+|---|---|
+| 1 | Fix 1 from the scorecard: reread the level's `notes.md`, redo its problems |
+| 2 | Fix 2, the same way |
+| 3 | Threat 3, and Level 18 if you haven't done it |
+| 4 | Fix 3, and Level 19 if you haven't done it |
+| 5 | Write out all ten Round 5 answers as bullet points. Mark which ones you have no true story for, and plan an honest answer |
+| Weekend | **Loop 2:** Problem A again in an empty file, Threats 3 and 4, Prompt 2, Scenario B, Questions 6 to 10. Score it |
+
+(If you did Threat 3 on day 3, use Loop 2 to answer it again without notes.)
+
+**Week 3: make it smooth**
+
+| Day | Do |
+|---|---|
+| 1 | Prompt 3, with the arithmetic |
+| 2 | Problem B again in an empty file, in 25 minutes |
+| 3 | Scenario C with a friend who reads the updates |
+| 4 | Stories out loud, with follow-up questions |
+| 5 | Rapid fire: only the ones you missed before |
+| Weekend | If the interview is on Monday, do one light round on Saturday and rest on Sunday |
+
+## The last 24 hours
+
+- No new topics and no full loops.
+- Read your three fixes and your story bullet points once.
+- Test the video link, the editor, the microphone and a backup way to connect.
+- Keep near you: water, paper, the names of the interviewers, your questions.
+- Between rounds: stand up, drink, write one line, let the last round go.
+
+## On the day
+
+If a question surprises you, that is normal. Clarify, state an assumption, build the simple version, then improve it.

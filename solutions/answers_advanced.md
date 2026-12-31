@@ -158,7 +158,7 @@ have both IPs, both accounts, both keys, five repositories, 55 objects, and a cl
      and replay a known attack through every rule on a schedule.
   6. **Write it up without blame.** Ask why the review, the tests and the monitoring all let it through.
 
-### Every bug in the lab
+### Every bug in the file
 
 There are 12. `load_events`, `parse_time` and `nightly_run` were correct.
 

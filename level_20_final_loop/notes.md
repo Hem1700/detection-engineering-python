@@ -1,15 +1,13 @@
 # Level 20: The full final loop
 
-This level is a rehearsal. It has no lab and no automatic check. You need a timer, a notebook and a way to record
-yourself.
+This level is a rehearsal of a full final interview. You need a timer, a notebook and a way to record yourself.
 
 | File | Use it for |
 |---|---|
-| [study_plan.md](study_plan.md) | Choosing what to do in the days you have |
-| [loop.md](loop.md) | The timed mock loop, five rounds |
-| [rapid_fire.md](rapid_fire.md) | 30 short technical questions, easier to hard |
-| [scorecard.md](scorecard.md) | Scoring each round and finding the level to review |
+| [problems.py](problems.py) | Round 1, coding: 8 problems with tests. Number 4 and number 8 are full interview problems |
+| [mock_loop.md](mock_loop.md) | Study plans, the timed loop with rounds 2 to 5, rapid fire questions and the scorecard |
 | [../solutions/level_20_final_loop.md](../solutions/level_20_final_loop.md) | Model answers. Open them only after you have answered |
+| [../solutions/level_20.py](../solutions/level_20.py) | Model code for `problems.py` |
 
 ## How a final loop usually works
 
@@ -154,9 +152,180 @@ regulators. Your job is to give them accurate facts quickly.
 Two rules matter most. Don't go silent, and don't bluff. An interviewer can work with "I'm not sure, but I'd check
 it this way". A confident wrong fact makes them doubt everything else.
 
+## Coding tools for round 1
+
+Each part below is a tool that you can use in `problems.py`. The examples are about other things on purpose.
+
+### A class that remembers
+
+A normal function forgets everything when it returns. A class keeps values between calls. `__init__` runs once, when
+you make the object. `self.something` is a value that belongs to that object.
+
+```python
+class Doorbell:
+    def __init__(self, limit):
+        self.limit = limit
+        self.rings = 0
+
+    def press(self):
+        self.rings += 1
+        return self.rings > self.limit
+
+bell = Doorbell(limit=2)
+print(bell.press(), bell.press(), bell.press())   # False False True
+print(bell.rings)                                 # 3
+```
+
+### Late events and the watermark
+
+Data that comes over a network can arrive in the wrong order. If you judge each event at once, you may judge before an
+earlier one has arrived. If you wait forever, you never judge at all. The **watermark** is the compromise: a moving
+line in time. You no longer wait for anything older than that line.
+
+The watermark is the highest time seen so far, minus the minutes that you are willing to wait.
+
+```python
+highest = 0
+watermarks = []
+for time in [30, 42, 35]:
+    highest = max(highest, time)
+    watermarks.append(highest - 5)
+print(watermarks)                        # [25, 37, 37]
+```
+
+A longer wait loses fewer events, but every answer comes later.
+
+### Sort by more than one thing
+
+Let the key be a tuple. Python compares the first items, and looks at the second ones only if the first are equal. A
+dictionary can turn a word into a position.
+
+```python
+RANK = {"gold": 0, "silver": 1, "bronze": 2}
+medals = [("2024", "silver"), ("2020", "bronze"), ("2024", "gold")]
+print(sorted(medals, key=lambda m: (m[0], RANK[m[1]])))   # [('2020', 'bronze'), ('2024', 'gold'), ('2024', 'silver')]
+```
+
+If the keys are completely equal, `sorted` keeps the order that the items had.
+
+### A heap: always get the smallest item first
+
+Sorting a list again after every new item is slow when the list is long. A **heap** is a list that keeps its smallest
+item at position 0. `heappush` adds an item, and `heappop` takes the smallest one out.
+
+```python
+import heapq
+
+waiting = []
+for item in [(7, 1, "tea"), (3, 2, "jam"), (7, 0, "egg")]:
+    heapq.heappush(waiting, item)
+print(waiting[0])                        # (3, 2, 'jam')
+print(heapq.heappop(waiting))            # (3, 2, 'jam')
+print(heapq.heappop(waiting))            # (7, 0, 'egg')
+```
+
+Python compares tuples from left to right. If two tuples can be equal up to a dictionary, that is an error, because
+dictionaries can't be compared. A counter in front of the dictionary prevents it. A sorted list is fine for a first
+version. In an interview, say that a heap would be faster.
+
+### Forget what you no longer need
+
+A program that runs for months must not keep everything. A **deque** ("deck") is a list that is fast at both ends. Add
+new items on the right, and remove the ones that are too old from the left.
+
+```python
+from collections import deque
+
+recent = deque()
+for time in [1, 4, 9, 12]:
+    recent.append(time)
+    while recent and time - recent[0] > 5:
+        recent.popleft()
+print(list(recent))                      # [9, 12]
+```
+
+Dictionaries grow too. Delete a key with `del d[key]` when its data can't matter any more.
+
+### Nested fields that may be missing
+
+`record["a"]["b"]` crashes if `"a"` is missing, and also if it is `None`. `record.get("a", {})` helps only when `"a"` is
+missing. So check each level before you go deeper. `isinstance(value, dict)` asks "is this a dictionary?".
+
+```python
+record = {"owner": None}
+print(record.get("owner", {}))           # None
+print(isinstance(record.get("owner"), dict))   # False
+print(isinstance({"name": "dana"}, dict))      # True
+```
+
+### Read a time, and survive a bad one
+
+```python
+from datetime import datetime
+
+def read_time(text):
+    try:
+        return datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except (AttributeError, ValueError):
+        return None
+
+print(read_time("2026-03-02T10:00:00Z")) # 2026-03-02 10:00:00+00:00
+print(read_time("soon"))                 # None
+print(read_time(None))                   # None
+```
+
+`"soon"` gives a `ValueError`. `None` has no `replace`, so it gives an `AttributeError`.
+
+### Follow links with a to-do list
+
+Some data is a **graph**: points with links between them, such as web pages, or keys that create keys. To find
+everything that you can reach, keep a to-do list. Take one point from it, and add its neighbours that you haven't seen.
+Without the "haven't seen" check, a loop in the data would run forever.
+
+```python
+from collections import deque
+
+flights = {"Oslo": ["Rome", "Paris"], "Paris": ["Lima"], "Lima": ["Oslo"], "Cairo": ["Oslo"]}
+stops = {"Oslo": 0}
+todo = deque(["Oslo"])
+while todo:
+    city = todo.popleft()
+    for neighbour in flights.get(city, []):
+        if neighbour not in stops:
+            stops[neighbour] = stops[city] + 1
+            todo.append(neighbour)
+print(stops)                             # {'Oslo': 0, 'Rome': 1, 'Paris': 1, 'Lima': 2}
+```
+
+Taking from the left visits near points before far ones, so the first way that you find is also a shortest one. This is
+called **breadth-first search**.
+
 ## How to use this level
 
-1. Read these notes, then pick a plan in [study_plan.md](study_plan.md).
-2. Run [loop.md](loop.md) with a timer. Speak out loud, even when alone.
-3. Score yourself with [scorecard.md](scorecard.md) **before** you read the solutions, then again after.
-4. Review only the levels that the scorecard points to.
+1. Read these notes, then pick a plan under [Study plans](mock_loop.md#study-plans).
+2. Solve the smaller problems in [problems.py](problems.py): 1 to 3, and 5 to 7.
+3. Run the loop in [mock_loop.md](mock_loop.md) with a timer. Speak out loud, even when alone. Round 1 is problems 4
+   and 8.
+4. Score yourself with the [scorecard](mock_loop.md#scorecard) **before** you read the solutions, then again after.
+5. Review only the levels that the scorecard points to.
+
+## Interview questions
+
+These are the follow-ups for round 1. Answer them out loud after you have solved the problem. The answers are in
+[the solutions](../solutions/level_20_final_loop.md).
+
+### Problem A: payout takeover with late events (problem 4)
+
+1. How does `lateness` trade speed against accuracy? How would you choose it?
+2. One event arrives with a time in the year 2099. What happens to your detector, and how do you protect it?
+3. What does your memory depend on? How would you run this on ten machines?
+4. The process restarts. What is lost, and what would you do about it?
+5. The thief waits 61 minutes. What now?
+
+### Problem B: how far did the stolen key reach? (problem 8)
+
+1. What is the time and memory cost?
+2. Rule 1 trusts `since`. What if the key was stolen earlier than you think?
+3. Which ways of keeping access does this function miss?
+4. You disable the stolen key. Which of the other credentials still work?
+5. How do you handle a year of logs that don't fit in memory?
