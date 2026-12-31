@@ -438,21 +438,4 @@ There is nothing new here. Before you write code, answer these in plain words:
 
 ## The same ideas on LeetCode
 
-Go from top to bottom. Leave the last one until Level 7 is finished.
-
-| Idea | Problem | Difficulty |
-|---|---|---|
-| Loops and `if` | [Richest Customer Wealth](https://leetcode.com/problems/richest-customer-wealth/) | Easy |
-| Loops and `if` | [Count Items Matching a Rule](https://leetcode.com/problems/count-items-matching-a-rule/) | Easy |
-| Have I seen this? | [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) | Easy |
-| Have I seen this? | [First Letter to Appear Twice](https://leetcode.com/problems/first-letter-to-appear-twice/) | Easy |
-| Have I seen this? | [Jewels and Stones](https://leetcode.com/problems/jewels-and-stones/) | Easy |
-| Counting | [First Unique Character in a String](https://leetcode.com/problems/first-unique-character-in-a-string/) | Easy |
-| Counting | [Unique Number of Occurrences](https://leetcode.com/problems/unique-number-of-occurrences/) | Easy |
-| Counting | [Kth Distinct String in an Array](https://leetcode.com/problems/kth-distinct-string-in-an-array/) | Easy |
-| Grouping and top-N | [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/) | Medium |
-| Grouping and top-N | [Group Anagrams](https://leetcode.com/problems/group-anagrams/) | Medium |
-| Grouping and top-N | [Subdomain Visit Count](https://leetcode.com/problems/subdomain-visit-count/) | Medium |
-| Labels and time windows | [Alert Using Same Key-Card Three or More Times](https://leetcode.com/problems/alert-using-same-key-card-three-or-more-times-in-a-one-hour-period/) | Medium |
-
-Choose Python3. Ignore `class Solution` and `self`, and write your code under the `def` line.
+See [leetcode.md](leetcode.md) for a list, sorted from easy to hard.
