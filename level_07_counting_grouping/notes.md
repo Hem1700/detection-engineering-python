@@ -3,6 +3,8 @@
 Most detections come down to **group by something, count, compare with a threshold**.
 This is the pattern to know by heart for the interview.
 
+If the basics feel shaky, begin with `basics.md` and the 25 small problems in `warmup.py`.
+
 ## Counter: how many of each?
 
 ```python
