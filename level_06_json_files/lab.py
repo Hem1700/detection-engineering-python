@@ -34,13 +34,21 @@ def check_event(event):
     errormessage = event.get("errorMessage") 
     if name in ["StopLogging", "DeleteTrail"]:
         return "cloudtrail_tampering"
-    
 
 def detect(events):
-    """Return a list of findings, one per matching event:
-    {"rule": ..., "actor": ..., "src_ip": ..., "time": ...}
-    src_ip comes from sourceIPAddress and time from eventTime. """
-    return None
+    """Return a list of findings, one per matching event."""
+    findings = []
+    for event in events:
+        rule = check_event(event)
+        if rule:
+            finding = {
+                "rule": rule,
+                "actor": get_actor(event),
+                "src_ip": event.get("sourceIPAddress"),
+                "time": event.get("eventTime"),
+            }
+            findings.append(finding)
+    return findings
 
 
 def save_findings(findings, path):
@@ -54,7 +62,4 @@ if __name__ == "__main__":
 
     log = Path(__file__).parent / "cloudtrail.jsonl"
     events, bad = load_events(log)
-    print("good events:", len(events), "bad lines:", bad)
-
-    for event in events:
-        print(event["eventName"], "|", get_actor(event), "|", check_event(event))
+    detect(events)
