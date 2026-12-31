@@ -12,35 +12,53 @@ def get_field(event, path):
     return event
 
 
+def is_equal(value, expected):
+    if value is None:
+        return False
+    if isinstance(value, str) and isinstance(expected, str):
+        return value.lower() == expected.lower()
+    return value == expected
+
+
+def match_text(value, modifier, expected):
+    if not isinstance(value, str) or not isinstance(expected, str):
+        return False
+    value, expected = value.lower(), expected.lower()
+    if modifier == "contains":
+        return expected in value
+    if modifier == "startswith":
+        return value.startswith(expected)
+    return value.endswith(expected)
+
+
+def at_least(value, expected):
+    return isinstance(value, (int, float)) and value >= expected
+
+
+def ip_in_range(value, expected):
+    if not isinstance(value, str):  # ipaddress would accept a plain number
+        return False
+    try:
+        return ipaddress.ip_address(value) in ipaddress.ip_network(expected)
+    except ValueError:
+        return False
+
+
 def match_value(value, modifier, expected):
     if modifier not in MODIFIERS:
         raise ValueError(f"unknown modifier: {modifier}")
     if isinstance(expected, list):
         return any(match_value(value, modifier, item) for item in expected)
-    if value is None:
-        return False
+    if modifier == "":
+        return is_equal(value, expected)
     if modifier == "gte":
-        return isinstance(value, (int, float)) and value >= expected
+        return at_least(value, expected)
     if modifier == "cidr":
-        if not isinstance(value, str):  # ipaddress would accept a plain number
-            return False
-        try:
-            return ipaddress.ip_address(value) in ipaddress.ip_network(expected)
-        except ValueError:
-            return False
-    if isinstance(value, str) and isinstance(expected, str):
-        value, expected = value.lower(), expected.lower()
-        if modifier == "contains":
-            return expected in value
-        if modifier == "startswith":
-            return value.startswith(expected)
-        if modifier == "endswith":
-            return value.endswith(expected)
-        return value == expected
-    return modifier == "" and value == expected
+        return ip_in_range(value, expected)
+    return match_text(value, modifier, expected)
 
 
-def _all_match(block, event):
+def every_line_matches(block, event):
     for key, expected in block.items():
         path, _, modifier = key.partition("|")
         if not match_value(get_field(event, path), modifier, expected):
@@ -49,15 +67,23 @@ def _all_match(block, event):
 
 
 def matches(rule, event):
-    if not _all_match(rule["selection"], event):
+    if not every_line_matches(rule["selection"], event):
         return False
     exclusions = rule.get("filter")
-    return not (exclusions and _all_match(exclusions, event))
+    if not exclusions:
+        return True
+    return not every_line_matches(exclusions, event)
+
+
+def run_rule_tests(rule):
+    return [i for i, test in enumerate(rule["tests"]) if matches(rule, test["event"]) != test["match"]]
 
 
 def validate(rule):
-    problems = {f"missing {key}" for key in ("id", "title", "severity", "selection", "tests")
-                if not rule.get(key)}
+    problems = set()
+    for key in ("id", "title", "severity", "selection", "tests"):
+        if not rule.get(key):
+            problems.add(f"missing {key}")
     if rule.get("severity") and rule["severity"] not in SEVERITIES:
         problems.add("bad severity")
     for block in ("selection", "filter"):
@@ -65,13 +91,9 @@ def validate(rule):
             modifier = key.partition("|")[2]
             if modifier not in MODIFIERS:
                 problems.add(f"unknown modifier: {modifier}")
-    if rule.get("tests") and {t["match"] for t in rule["tests"]} != {True, False}:
+    if rule.get("tests") and {test["match"] for test in rule["tests"]} != {True, False}:
         problems.add("needs a matching and a non-matching test")
     return sorted(problems)
-
-
-def run_rule_tests(rule):
-    return [i for i, test in enumerate(rule["tests"]) if matches(rule, test["event"]) != test["match"]]
 
 
 def run_rules(rules, events):

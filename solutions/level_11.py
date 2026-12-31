@@ -10,6 +10,10 @@ def distance_km(lat1, lon1, lat2, lon2):
     return 2 * 6371 * math.asin(math.sqrt(h))
 
 
+def minutes_between(first, second):
+    return abs((second - first).total_seconds()) / 60
+
+
 def parse_time(text):
     if not isinstance(text, str):
         return None
@@ -31,6 +35,45 @@ def max_in_window(times, minutes):
             start += 1
         best = max(best, end - start + 1)
     return best
+
+
+class NewAddressWatcher:
+    def __init__(self):
+        self.seen = set()
+
+    def check(self, user, ip):
+        is_new = (user, ip) not in self.seen
+        self.seen.add((user, ip))
+        return is_new
+
+
+class WindowCounter:
+    def __init__(self, window_minutes):
+        self.window = timedelta(minutes=window_minutes)
+        self.times = deque()
+
+    def add(self, time):
+        self.times.append(time)
+        while time - self.times[0] > self.window:
+            self.times.popleft()
+        return len(self.times)
+
+
+class SprayWatcher:
+    def __init__(self, min_users, window_minutes):
+        self.min_users = min_users
+        self.window = timedelta(minutes=window_minutes)
+        self.failures = defaultdict(deque)   # ip -> (time, user), oldest first
+
+    def process(self, event):
+        if event["result"] != "fail":
+            return None
+        recent = self.failures[event["src_ip"]]
+        recent.append((event["time"], event["user"]))
+        while event["time"] - recent[0][0] > self.window:
+            recent.popleft()
+        users = {user for _, user in recent}
+        return sorted(users) if len(users) >= self.min_users else None
 
 
 class SprayDetector:
@@ -59,17 +102,19 @@ class SprayDetector:
         # In production, also remove IPs that have been idle longer than the window.
 
 
+def is_too_fast(earlier, later, max_kmh, min_km):
+    km = distance_km(earlier["lat"], earlier["lon"], later["lat"], later["lon"])
+    hours = (later["time"] - earlier["time"]).total_seconds() / 3600
+    # km > speed * hours avoids dividing by zero when hours is 0.
+    return km >= min_km and km > max_kmh * hours
+
+
 def impossible_travel(logins, max_kmh=900, min_km=500):
     found = []
-    previous = {}
+    previous = {}                            # user -> their latest login so far
     for login in sorted(logins, key=lambda x: x["time"]):
         before = previous.get(login["user"])
-        previous[login["user"]] = login
-        if before is None:
-            continue
-        km = distance_km(before["lat"], before["lon"], login["lat"], login["lon"])
-        hours = (login["time"] - before["time"]).total_seconds() / 3600
-        # km > speed * hours avoids dividing by zero when hours is 0.
-        if km >= min_km and km > max_kmh * hours:
+        if before is not None and is_too_fast(before, login, max_kmh, min_km):
             found.append((login["user"], before["time"], login["time"]))
+        previous[login["user"]] = login
     return sorted(found)
