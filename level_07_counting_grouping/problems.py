@@ -40,7 +40,13 @@ from collections import Counter, defaultdict
 #     - A Counter is almost a dictionary. dict(counter) turns it into a normal one.
 # =============================================================================
 def count_failures_per_ip(events):
-    return None  # Write your code here
+    ip = {}
+    for event in events:
+        src_ip = event.get("src_ip")
+        result = event.get("result")
+        if src_ip and result == "fail":
+            ip[src_ip]= ip.get(src_ip, 0) + 1
+    return ip
 
 
 # =============================================================================
@@ -63,7 +69,12 @@ def count_failures_per_ip(events):
 #     - Counter has a method that gives exactly this form. See "Counter" in notes.md.
 # =============================================================================
 def top_sources(events, n):
-    return None  # Write your code here
+    ips = []
+    for event in events:
+        if event.get("result") == "fail":
+            ips.append(event.get("src_ip"))
+    counts = Counter(ips)
+    return counts.most_common(n)
 
 
 # =============================================================================
@@ -84,7 +95,16 @@ def top_sources(events, n):
 #     - dict(...) turns a defaultdict into a normal dictionary.
 # =============================================================================
 def users_tried_by_ip(events):
-    return None  # Write your code here
+    ip = {}
+    for event in events:
+        src_ip = event.get("src_ip")
+        user_name = event.get("user")
+        result = event.get("result")
+        if result == "fail":
+            if src_ip not in ip:
+                ip[src_ip] = set()
+            ip[src_ip].add(user_name)
+    return ip
 
 
 # =============================================================================
@@ -110,8 +130,12 @@ def users_tried_by_ip(events):
 #     - .items() lets you loop over a dictionary's keys and values together.
 # =============================================================================
 def find_spray(events, min_users):
-    return None  # Write your code here
-
+    users_by_ip = users_tried_by_ip(events)
+    sus = []
+    for ip , users in users_by_ip.items():
+        if len(users) >= min_users:
+            sus.append(ip)
+    return sorted(sus)
 
 # =============================================================================
 # 5. Find the Password Spray in a Time Window                             Hard
@@ -141,7 +165,23 @@ def find_spray(events, min_users):
 #     - A dictionary key can be a tuple of two things, such as ("1.1.1.1", 0).
 # =============================================================================
 def find_spray_in_window(events, min_users, window):
-    return None  # Write your code here
+    ip = {}
+    for event in events:
+        src_ip = event.get("src_ip")
+        user_name = event.get("user")
+        result = event.get("result")
+        minute = event.get("minute")
+        sheet = minute // window
+        if result == "fail":
+            key = (src_ip , sheet)
+            if key not in ip:
+                ip[key] = set()
+            ip[key].add(user_name) 
+    sus = set()
+    for key , users in ip.items():
+        if len(users) >= min_users:
+            sus.add(key[0])
+    return sorted(sus)
 
 
 # =============================================================================
@@ -170,8 +210,19 @@ def find_spray_in_window(events, min_users, window):
 #     - dict(alert) makes a copy.
 # =============================================================================
 def merge_alerts(alerts):
-    return None  # Write your code here
-
+    kept = {}
+    for alert in alerts:
+        src_ip = alert.get("src_ip")
+        user_name = alert.get("user")
+        rule = alert.get("rule")
+        label = (rule , user_name , src_ip)
+        if label not in kept:
+            kept[label] = dict(alert)
+            kept[label]["count"] = 1
+        else:
+            kept[label]["count"] +=1
+    return list(kept.values())
+    
 
 # =============================================================================
 # Tests. No need to read or change anything below.
@@ -209,6 +260,7 @@ if __name__ == "__main__":
             ([four, 1], [("1.1.1.1", 3)]),
             ([four, 5], [("1.1.1.1", 3), ("2.2.2.2", 1)]),
             ([[ev(1, "a", "3.3.3.3", "ok")], 3], []),
+            ([[], 3], []),
         ]),
         ("Which Users Did Each IP Try?", "users_tried_by_ip", [
             ([[ev(1, "dana", "1.1.1.1"), ev(2, "lee", "1.1.1.1"), ev(3, "dana", "1.1.1.1")]],
@@ -237,6 +289,10 @@ if __name__ == "__main__":
             ([[al(1, "dana"), al(2, "lee"), al(3, "dana")]],
              [{**al(1, "dana"), "count": 2}, {**al(2, "lee"), "count": 1}]),
             ([[]], []),
+            ([[al(1, "dana"), al(2, "dana", rule="malware")]],
+             [{**al(1, "dana"), "count": 1}, {**al(2, "dana", rule="malware"), "count": 1}]),
+            ([[al(1, "dana"), al(2, "dana", ip="2.2.2.2")]],
+             [{**al(1, "dana"), "count": 1}, {**al(2, "dana", ip="2.2.2.2"), "count": 1}]),
             Check("the alerts you were given are not changed", input_is_unchanged, [al(1, "dana"), al(2, "dana")]),
         ]),
     ])
