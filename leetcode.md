@@ -1,6 +1,6 @@
 # LeetCode practice list
 
-**24 problems left, 25 finished.** Put an `x` in the box when you finish one.
+**20 problems left, 29 finished.** Put an `x` in the box when you finish one.
 
 **You don't need all of them.** Move on when you can solve two in a row without help.
 
@@ -24,10 +24,6 @@ Help: "Sorting by two things" in the [Level 9 notes](level_09_interview/notes.md
 
 | Done | Problem | Difficulty | What it practises |
 |---|---|---|---|
-| [ ] | [Sort the People](https://leetcode.com/problems/sort-the-people/) | Easy | sort one thing by another |
-| [ ] | [Sort Array by Increasing Frequency](https://leetcode.com/problems/sort-array-by-increasing-frequency/) | Easy | sort by two things, as in Level 9 |
-| [ ] | [Relative Ranks](https://leetcode.com/problems/relative-ranks/) | Easy | sort, then give each one a place |
-| [ ] | [Sort Characters By Frequency](https://leetcode.com/problems/sort-characters-by-frequency/) | Medium | count, sort, build a text |
 | [ ] | [Reorder Data in Log Files](https://leetcode.com/problems/reorder-data-in-log-files/) | Medium | real log lines, sorted by two rules |
 
 ### Reading and building text
@@ -118,3 +114,7 @@ They are security rules in disguise. Help: Part F, and Level 7 problem 5.
 | [Unique Number of Occurrences](https://leetcode.com/problems/unique-number-of-occurrences/) | Easy | a dictionary and a set together |
 | [Kth Distinct String in an Array](https://leetcode.com/problems/kth-distinct-string-in-an-array/) | Easy | count, but keep the order |
 | [Most Common Word](https://leetcode.com/problems/most-common-word/) | Easy | clean up text, skip some words, count |
+| [Sort the People](https://leetcode.com/problems/sort-the-people/) | Easy | sort one thing by another |
+| [Sort Array by Increasing Frequency](https://leetcode.com/problems/sort-array-by-increasing-frequency/) | Easy | sort by two things, as in Level 9 |
+| [Relative Ranks](https://leetcode.com/problems/relative-ranks/) | Easy | sort, then give each one a place |
+| [Sort Characters By Frequency](https://leetcode.com/problems/sort-characters-by-frequency/) | Medium | count, sort, build a text |
