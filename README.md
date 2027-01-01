@@ -37,7 +37,7 @@ Try for 20 minutes before you open `solutions/`.
 | 5 | Functions and tests | MFA fatigue rule, plus tests that catch bugs | Lab passed 17/17 |
 | 6 | JSON and files | Four rules over a CloudTrail log |  |
 | 7 | Counting and grouping | Password spray, top-N, merging alerts | Solved 6 of 6 |
-| 8 | APIs and Slack webhooks | Enrich an alert and post it (local fake server) |  |
+| 8 | APIs and Slack webhooks | Enrich an alert and post it (local fake server) | Solved 9 of 9 |
 | 9 | Timed interview practice | Alert batch, new country login, AI triage guardrails |  |
 | 10 | Detection design, in words | 10 drills with sample logs, and a mock interview |  |
 

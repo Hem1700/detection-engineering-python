@@ -85,7 +85,13 @@ def is_internal(ip):
 #     - The order matters. Your new text contains & as well. See "Escaping" in notes.md.
 # =============================================================================
 def escape_slack(text):
-    return None  # Write your code here
+    if "&" in text:
+        text = text.replace("&" , "&amp;")
+    if "<" in text:
+        text = text.replace("<" , "&lt;")
+    if ">" in text:
+        text = text.replace(">" , "&gt;")
+    return text
 
 
 # =============================================================================
@@ -116,7 +122,14 @@ def escape_slack(text):
 #     - You need your problem 1.
 # =============================================================================
 def build_message(alert, intel):
-    return None  # Write your code here
+    user = escape_slack(alert.get("user"))
+    if not intel:
+        verdict = "unknown"
+    else:
+        verdict = intel.get("verdict")
+    alert_message = f'[{str(alert.get("severity")).upper()}] {alert.get("rule")}: {user} from {alert.get("src_ip")} (intel: {verdict})'
+    return alert_message 
+    
 
 
 # =============================================================================
@@ -139,7 +152,10 @@ def build_message(alert, intel):
 #     Why:     404 means "not found". Asking again gives the same answer.
 # =============================================================================
 def should_retry(status):
-    return None  # Write your code here
+    if status == 429 or status >= 500:
+        return True
+    else:
+        return False
 
 
 # =============================================================================
@@ -170,8 +186,13 @@ def should_retry(status):
 #     - The port, here 5000, is different in every run. Always use base_url.
 # =============================================================================
 def get_intel(base_url, ip, token):
-    return None  # Write your code here
-
+    response = requests.get(
+        f"{base_url}/ip",
+        params={"ip": ip},
+        headers={"Authorization": f"Bearer {token}"},
+        timeout=5,
+    )
+    return response.json()
 
 # =============================================================================
 # 5. Survive a Bad Answer                                               Medium
@@ -200,8 +221,19 @@ def get_intel(base_url, ip, token):
 #     - See "When there is no answer" in notes.md.
 # =============================================================================
 def lookup_once(base_url, ip, token):
-    return None  # Write your code here
-
+    try:
+        response = requests.get(
+        f"{base_url}/ip",
+        params={"ip": ip},
+        headers={"Authorization": f"Bearer {token}"},
+        timeout=5,
+    )
+    except requests.RequestException:
+        return {"verdict": "unknown"}
+    if response.status_code == 200:
+        return response.json()
+    else:
+        return {"verdict": "unknown"}
 
 # =============================================================================
 # 6. Try Once More                                                        Hard
@@ -238,7 +270,25 @@ def lookup_once(base_url, ip, token):
 #     - See "Try again" in notes.md.
 # =============================================================================
 def lookup_with_retry(base_url, ip, token):
-    return None  # Write your code here
+    for attempt in range(2):
+        try:
+            response = requests.get(
+            f"{base_url}/ip",
+            params={"ip": ip},
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=5,
+        )
+        except requests.RequestException:
+            time.sleep(0.1)
+            continue
+        if response.status_code == 200:
+            return response.json()
+        elif response.status_code == 429 or response.status_code >= 500:
+            time.sleep(0.1)
+        else:
+            return {"verdict" : "unknown"}
+    return {"verdict" : "unknown"}
+
 
 
 # =============================================================================
@@ -266,7 +316,10 @@ def lookup_with_retry(base_url, ip, token):
 #     - You need your problem 6.
 # =============================================================================
 def lookup_ip(base_url, ip, token):
-    return None  # Write your code here
+    if is_internal(ip):
+        return {"verdict": "internal"}
+    else:
+        return lookup_with_retry(base_url, ip, token)
 
 
 # =============================================================================
@@ -294,7 +347,18 @@ def lookup_ip(base_url, ip, token):
 #     - Why only one try? If the first message did arrive, a second one would post it twice.
 # =============================================================================
 def post_slack(webhook_url, text):
-    return None  # Write your code here
+    try:
+        response = requests.post(
+            webhook_url,
+            json={"text": text},
+            timeout = 5
+        )
+    except requests.RequestException:
+        return False
+    if response.status_code == 200:
+        return True
+    else:
+        return False
 
 
 # =============================================================================
@@ -325,7 +389,14 @@ def post_slack(webhook_url, text):
 #     - You need your problems 1, 2, 6, 7 and 8. This function can be very short.
 # =============================================================================
 def handle_alert(alert, base_url, token, webhook_url):
-    return None  # Write your code here
+    src_ip = alert.get("src_ip")
+    intel = lookup_ip(base_url , src_ip, token)
+    text = build_message(alert , intel)
+    if post_slack(webhook_url, text):
+        return True
+    else:
+        return False
+        
 
 
 # =============================================================================
