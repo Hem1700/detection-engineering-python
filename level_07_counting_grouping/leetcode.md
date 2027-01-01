@@ -1,6 +1,6 @@
 # LeetCode practice list
 
-36 problems, in the order I'd do them. Done so far: 16. Put an `x` in the box when you finish one.
+36 problems, in the order I'd do them. Done so far: 25. Put an `x` in the box when you finish one.
 
 **You don't need all of them.** Move to the next step when you can solve two in a row without help.
 
@@ -49,15 +49,15 @@ A dictionary of counts, or `Counter`. Write the first two by hand, without `Coun
 
 | Done | Problem | Difficulty | What it practises |
 |---|---|---|---|
-| [ ] | [First Unique Character in a String](https://leetcode.com/problems/first-unique-character-in-a-string/) | Easy | count first, then decide |
-| [ ] | [Valid Anagram](https://leetcode.com/problems/valid-anagram/) | Easy | compare two counts |
-| [ ] | [Sum of Unique Elements](https://leetcode.com/problems/sum-of-unique-elements/) | Easy | use only what occurs once |
-| [ ] | [Majority Element](https://leetcode.com/problems/majority-element/) | Easy | the most common one |
-| [ ] | [Ransom Note](https://leetcode.com/problems/ransom-note/) | Easy | are there enough of each? |
-| [ ] | [Find Lucky Integer in an Array](https://leetcode.com/problems/find-lucky-integer-in-an-array/) | Easy | loop over `.items()` |
-| [ ] | [Unique Number of Occurrences](https://leetcode.com/problems/unique-number-of-occurrences/) | Easy | a dictionary and a set together |
-| [ ] | [Kth Distinct String in an Array](https://leetcode.com/problems/kth-distinct-string-in-an-array/) | Easy | count, but keep the order |
-| [ ] | [Most Common Word](https://leetcode.com/problems/most-common-word/) | Easy | clean up text, skip some words, count |
+| [x] | [First Unique Character in a String](https://leetcode.com/problems/first-unique-character-in-a-string/) | Easy | count first, then decide |
+| [x] | [Valid Anagram](https://leetcode.com/problems/valid-anagram/) | Easy | compare two counts |
+| [x] | [Sum of Unique Elements](https://leetcode.com/problems/sum-of-unique-elements/) | Easy | use only what occurs once |
+| [x] | [Majority Element](https://leetcode.com/problems/majority-element/) | Easy | the most common one |
+| [x] | [Ransom Note](https://leetcode.com/problems/ransom-note/) | Easy | are there enough of each? |
+| [x] | [Find Lucky Integer in an Array](https://leetcode.com/problems/find-lucky-integer-in-an-array/) | Easy | loop over `.items()` |
+| [x] | [Unique Number of Occurrences](https://leetcode.com/problems/unique-number-of-occurrences/) | Easy | a dictionary and a set together |
+| [x] | [Kth Distinct String in an Array](https://leetcode.com/problems/kth-distinct-string-in-an-array/) | Easy | count, but keep the order |
+| [x] | [Most Common Word](https://leetcode.com/problems/most-common-word/) | Easy | clean up text, skip some words, count |
 
 ## Step 4: Grouping, merging and top-N
 
