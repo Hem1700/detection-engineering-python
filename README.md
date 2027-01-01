@@ -35,7 +35,7 @@ Try for 20 minutes before you open `solutions/`.
 | 3 | Dictionaries | Read and enrich an alert | Lab passed 12/12 |
 | 4 | Conditions and loops | Severity scoring, failure streaks | Lab passed 15/15 |
 | 5 | Functions and tests | MFA fatigue rule, plus tests that catch bugs | Lab passed 17/17 |
-| 6 | JSON and files | Four rules over a CloudTrail log |  |
+| 6 | JSON and files | Four rules over a CloudTrail log | Lab passed 17/17 |
 | 7 | Counting and grouping | Password spray, top-N, merging alerts | Solved 6 of 6 |
 | 8 | APIs and Slack webhooks | Enrich an alert and post it (local fake server) | Solved 9 of 9 |
 | 9 | Timed interview practice | Alert batch, new country login, AI triage guardrails |  |

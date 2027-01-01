@@ -31,9 +31,29 @@ def check_event(event):
     params = event.get("requestParameters") or {}
     response = event.get("responseElements") or {}
     additional = event.get("additionalEventData") or {}
-    errormessage = event.get("errorMessage") 
+    failed = event.get("errorCode")    # has a value if AWS refused, None if it worked
+
+    # Rule 1: someone tried to turn off the log. It counts even if it was refused.
     if name in ["StopLogging", "DeleteTrail"]:
         return "cloudtrail_tampering"
+
+    # Rule 2: someone got in without MFA.
+    if (name == "ConsoleLogin" and response.get("ConsoleLogin") == "Success"
+            and additional.get("MFAUsed") == "No"):
+        return "console_login_without_mfa"
+
+    # Rule 3: someone was given full admin rights.
+    policy = params.get("policyArn") or ""
+    if name == "AttachUserPolicy" and not failed and policy.endswith("/AdministratorAccess"):
+        return "admin_policy_attached"
+
+    # Rule 4: someone made a key for another person.
+    target = params.get("userName")
+    if name == "CreateAccessKey" and not failed and target and target != get_actor(event):
+        return "access_key_for_other_user"
+
+    return None
+
 
 def detect(events):
     """Return a list of findings, one per matching event."""
@@ -53,7 +73,9 @@ def detect(events):
 
 def save_findings(findings, path):
     """Write the findings to path as JSONL, one finding per line."""
-    return None
+    with open(path, "w") as f:
+        for finding in findings:
+            f.write(json.dumps(finding) + "\n")
 
 
 # Runs only when you start this file yourself: python3 level_06_json_files/lab.py

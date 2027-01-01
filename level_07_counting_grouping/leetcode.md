@@ -1,6 +1,6 @@
 # LeetCode practice list
 
-36 problems, in the order I'd do them. Done so far: 25. Put an `x` in the box when you finish one.
+38 problems, in the order I'd do them. Done so far: 25. Put an `x` in the box when you finish one.
 
 **You don't need all of them.** Move to the next step when you can solve two in a row without help.
 
@@ -72,6 +72,16 @@ A dictionary whose values are lists, sets or totals. Help: Parts E and F.
 | [ ] | [Subdomain Visit Count](https://leetcode.com/problems/subdomain-visit-count/) | Medium | one line of input adds to several counts |
 | [ ] | [Find Players With Zero or One Losses](https://leetcode.com/problems/find-players-with-zero-or-one-losses/) | Medium | count, then sort people into two lists |
 | [ ] | [Group the People Given the Group Size They Belong To](https://leetcode.com/problems/group-the-people-given-the-group-size-they-belong-to/) | Medium | fill a box, and start a new one when it is full |
+
+## Before Level 9: Sorting by a rule
+
+Level 9 asks you to sort alerts by severity, and then by count. Read "Sorting by two things" in the
+[Level 9 notes](../level_09_interview/notes.md) first.
+
+| Done | Problem | Difficulty | What it practises |
+|---|---|---|---|
+| [ ] | [Sort the People](https://leetcode.com/problems/sort-the-people/) | Easy | sort one thing by another |
+| [ ] | [Sort Array by Increasing Frequency](https://leetcode.com/problems/sort-array-by-increasing-frequency/) | Easy | sort by two things, as in Level 9 |
 
 ## Step 5: Real detections
 
