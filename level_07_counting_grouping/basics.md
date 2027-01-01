@@ -438,4 +438,4 @@ There is nothing new here. Before you write code, answer these in plain words:
 
 ## The same ideas on LeetCode
 
-See [leetcode.md](leetcode.md) for a list, sorted from easy to hard.
+See [leetcode.md](../leetcode.md) for a list, sorted from easy to hard.

@@ -58,8 +58,8 @@ Try for 20 minutes before you open `solutions/`.
 
 **Notes on single levels**
 
-- Level 7 has extra practice: `basics.md`, 25 very small problems in `warmup.py`, and a LeetCode list in
-  `leetcode.md`. Do these first.
+- Level 7 has extra practice: `basics.md`, and 25 very small problems in `warmup.py`. Do these first.
+- [leetcode.md](leetcode.md) is a list of LeetCode problems that practise the same skills.
 - Level 8 needs one install: `python3 -m pip install --user requests "urllib3<2"`
 - Level 10 is answered in words, in `problems.md`.
 - Level 18 also has a `data/` folder with the logs that you investigate.
