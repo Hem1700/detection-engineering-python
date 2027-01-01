@@ -1,6 +1,6 @@
 # LeetCode practice list
 
-38 problems, in the order I'd do them. Done so far: 25. Put an `x` in the box when you finish one.
+49 problems, in the order I'd do them. Done so far: 25. Put an `x` in the box when you finish one.
 
 **You don't need all of them.** Move to the next step when you can solve two in a row without help.
 
@@ -73,15 +73,49 @@ A dictionary whose values are lists, sets or totals. Help: Parts E and F.
 | [ ] | [Find Players With Zero or One Losses](https://leetcode.com/problems/find-players-with-zero-or-one-losses/) | Medium | count, then sort people into two lists |
 | [ ] | [Group the People Given the Group Size They Belong To](https://leetcode.com/problems/group-the-people-given-the-group-size-they-belong-to/) | Medium | fill a box, and start a new one when it is full |
 
-## Before Level 9: Sorting by a rule
+## Before Level 9
 
-Level 9 asks you to sort alerts by severity, and then by count. Read "Sorting by two things" in the
-[Level 9 notes](../level_09_interview/notes.md) first.
+Level 9 has three new skills: sorting by a rule, building text, and checking whether input is valid. Do two or three
+problems from each part, easy ones first.
+
+### Sorting by a rule
+
+Help: "Sorting by two things" in the [Level 9 notes](../level_09_interview/notes.md).
 
 | Done | Problem | Difficulty | What it practises |
 |---|---|---|---|
 | [ ] | [Sort the People](https://leetcode.com/problems/sort-the-people/) | Easy | sort one thing by another |
 | [ ] | [Sort Array by Increasing Frequency](https://leetcode.com/problems/sort-array-by-increasing-frequency/) | Easy | sort by two things, as in Level 9 |
+| [ ] | [Relative Ranks](https://leetcode.com/problems/relative-ranks/) | Easy | sort, then give each one a place |
+| [ ] | [Sort Characters By Frequency](https://leetcode.com/problems/sort-characters-by-frequency/) | Medium | count, sort, build a text |
+| [ ] | [Reorder Data in Log Files](https://leetcode.com/problems/reorder-data-in-log-files/) | Medium | real log lines, sorted by two rules |
+
+### Reading and building text
+
+Help: `.split()`, `.replace()` and `" ".join(...)`.
+
+| Done | Problem | Difficulty | What it practises |
+|---|---|---|---|
+| [ ] | [Defanging an IP Address](https://leetcode.com/problems/defanging-an-ip-address/) | Easy | what analysts do so that nobody clicks a bad IP |
+| [ ] | [Goal Parser Interpretation](https://leetcode.com/problems/goal-parser-interpretation/) | Easy | replace, in the right order |
+| [ ] | [Split Strings by Separator](https://leetcode.com/problems/split-strings-by-separator/) | Easy | `split`, and leave out empty parts |
+| [ ] | [Crawler Log Folder](https://leetcode.com/problems/crawler-log-folder/) | Easy | go through log lines and keep a number up to date |
+
+### Checking whether input is valid
+
+This is what Level 9 does with the AI's answer: trust nothing, and check every rule.
+
+| Done | Problem | Difficulty | What it practises |
+|---|---|---|---|
+| [ ] | [Valid Word](https://leetcode.com/problems/valid-word/) | Easy | several rules, and all must be true |
+| [ ] | [Validate IP Address](https://leetcode.com/problems/validate-ip-address/) | Medium | split, then check each part. Useful in security |
+| [ ] | [Design Authentication Manager](https://leetcode.com/problems/design-authentication-manager/) | Medium | login tokens that expire: a class, a dictionary and time |
+
+### One classic
+
+| Done | Problem | Difficulty | What it practises |
+|---|---|---|---|
+| [ ] | [Two Sum](https://leetcode.com/problems/two-sum/) | Easy | the best-known interview question: "have I seen the number I need?" |
 
 ## Step 5: Real detections
 
