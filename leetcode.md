@@ -1,6 +1,6 @@
 # LeetCode practice list
 
-**16 problems left, 33 finished.** Put an `x` in the box when you finish one.
+**15 problems left, 34 finished.** Put an `x` in the box when you finish one.
 
 **You don't need all of them.** Move on when you can solve two in a row without help.
 
@@ -32,7 +32,6 @@ This is what Level 9 does with the AI's answer: trust nothing, and check every r
 
 | Done | Problem | Difficulty | What it practises |
 |---|---|---|---|
-| [ ] | [Valid Word](https://leetcode.com/problems/valid-word/) | Easy | several rules, and all must be true |
 | [ ] | [Validate IP Address](https://leetcode.com/problems/validate-ip-address/) | Medium | split, then check each part. Useful in security |
 | [ ] | [Design Authentication Manager](https://leetcode.com/problems/design-authentication-manager/) | Medium | login tokens that expire: a class, a dictionary and time |
 
@@ -111,3 +110,4 @@ They are security rules in disguise. Help: Part F, and Level 7 problem 5.
 | [Goal Parser Interpretation](https://leetcode.com/problems/goal-parser-interpretation/) | Easy | replace, in the right order |
 | [Split Strings by Separator](https://leetcode.com/problems/split-strings-by-separator/) | Easy | `split`, and leave out empty parts |
 | [Crawler Log Folder](https://leetcode.com/problems/crawler-log-folder/) | Easy | go through log lines and keep a number up to date |
+| [Valid Word](https://leetcode.com/problems/valid-word/) | Easy | several rules, and all must be true |
