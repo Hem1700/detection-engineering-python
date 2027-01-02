@@ -1,6 +1,6 @@
 # LeetCode practice list
 
-**20 problems left, 29 finished.** Put an `x` in the box when you finish one.
+**16 problems left, 33 finished.** Put an `x` in the box when you finish one.
 
 **You don't need all of them.** Move on when you can solve two in a row without help.
 
@@ -25,17 +25,6 @@ Help: "Sorting by two things" in the [Level 9 notes](level_09_interview/notes.md
 | Done | Problem | Difficulty | What it practises |
 |---|---|---|---|
 | [ ] | [Reorder Data in Log Files](https://leetcode.com/problems/reorder-data-in-log-files/) | Medium | real log lines, sorted by two rules |
-
-### Reading and building text
-
-Help: `.split()`, `.replace()` and `" ".join(...)`.
-
-| Done | Problem | Difficulty | What it practises |
-|---|---|---|---|
-| [ ] | [Defanging an IP Address](https://leetcode.com/problems/defanging-an-ip-address/) | Easy | what analysts do so that nobody clicks a bad IP |
-| [ ] | [Goal Parser Interpretation](https://leetcode.com/problems/goal-parser-interpretation/) | Easy | replace, in the right order |
-| [ ] | [Split Strings by Separator](https://leetcode.com/problems/split-strings-by-separator/) | Easy | `split`, and leave out empty parts |
-| [ ] | [Crawler Log Folder](https://leetcode.com/problems/crawler-log-folder/) | Easy | go through log lines and keep a number up to date |
 
 ### Checking whether input is valid
 
@@ -118,3 +107,7 @@ They are security rules in disguise. Help: Part F, and Level 7 problem 5.
 | [Sort Array by Increasing Frequency](https://leetcode.com/problems/sort-array-by-increasing-frequency/) | Easy | sort by two things, as in Level 9 |
 | [Relative Ranks](https://leetcode.com/problems/relative-ranks/) | Easy | sort, then give each one a place |
 | [Sort Characters By Frequency](https://leetcode.com/problems/sort-characters-by-frequency/) | Medium | count, sort, build a text |
+| [Defanging an IP Address](https://leetcode.com/problems/defanging-an-ip-address/) | Easy | what analysts do so that nobody clicks a bad IP |
+| [Goal Parser Interpretation](https://leetcode.com/problems/goal-parser-interpretation/) | Easy | replace, in the right order |
+| [Split Strings by Separator](https://leetcode.com/problems/split-strings-by-separator/) | Easy | `split`, and leave out empty parts |
+| [Crawler Log Folder](https://leetcode.com/problems/crawler-log-folder/) | Easy | go through log lines and keep a number up to date |
